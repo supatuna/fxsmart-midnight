@@ -1,3 +1,4 @@
+import {cargoMesh} from './loadout.js'
 import * as T from './lib/three.module.min.js'
 import { GLTFLoader } from './lib/GLTFLoader.js'
 import {navigation} from './navigation.js'
@@ -105,7 +106,7 @@ function getRenderer(el){
  renderer=new T.WebGLRenderer({...opts,canvas,context})
  renderer.setClearColor(0,0);renderer.toneMapping=T.ACESFilmicToneMapping
  renderer.shadowMap.type=T.PCFSoftShadowMap
- renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.domElement.parentElement?.classList.remove('live')})
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.domElement.parentElement?.classList.remove('live');Cargo.live(false)})
  }
  const canvas=renderer.domElement;canvas.className=el.className;canvas.id='model';canvas.setAttribute('aria-hidden','true')
  el.replaceWith(canvas)
@@ -116,7 +117,7 @@ export async function attach(name,el,settings){
  const coin=name==='rates'
  const gl=getRenderer(el);if(!gl)return null
  const canvas=gl.domElement
- const object=await getAsset(coin?'mint':'liner')
+ const object=await getAsset(coin?'mint':'freighter')
  if(!settings.active()||!canvas.isConnected||gl.getContext().isContextLost())return null
  const scene=new T.Scene(),core=new T.Group(),cam=new T.PerspectiveCamera(35,1,.1,240),mirCam=cam.clone()
  const liquid=coin?null:water(),reflection=!coin?new T.WebGLRenderTarget(1024,360):null
@@ -143,19 +144,10 @@ export async function attach(name,el,settings){
  s.position.set(x,y,z);s.scale.setScalar(r);core.add(s);lights.push(s)
  }
  }
- const bays=object.children.filter(child=>/^Bay[0-9]+$/.test(child.name))
- const params={az:39,turn:0,roll:0}
- function lift(on,instant=false){
- const noMotion=instant||calm
- bays.forEach((bay,i)=>{
- const y=on ? .95+(i%2===0 ? .28 : 0) : 0
- gsap.killTweensOf(bay.position)
- if(noMotion){bay.position.y=y;pending=true;gl.shadowMap.needsUpdate=true;return}
- gsap.to(bay.position,{y,delay:.042*(on?i:bays.length-i-1),duration:.74,ease:'power3.inOut',onUpdate:()=>{pending=true;gl.shadowMap.needsUpdate=true}})
- })
- }
+ const freight=coin?null:cargoMesh(core)
+ const params={az:27,turn:0,roll:0}
  let raf=0,disposed=false,halt=settings.paused,time=0,prev=0,pending=true,dragging=false
- const look=v(0,1.15,0)
+ const look=v(0,1.52,0)
  function size(){
  if(disposed)return
  const w=canvas.clientWidth,h=canvas.clientHeight
@@ -170,17 +162,18 @@ export async function attach(name,el,settings){
  core.rotation.set(.19+.09*Math.sin(time*.72),-.39+params.turn+.25*Math.sin(.74*time),.2+params.roll,'XYZ')
  object.rotation.x=Math.PI/2;core.position.y=.033*Math.sin(time*1.42)
  }else{
- const a=params.az*D,k=T.MathUtils.smoothstep(params.az,39,65),e=(14.5-3.6*k)*D
- const distance=35*Math.max(1,cam.aspect/3.16)
- cam.position.set(Math.sin(a)*Math.cos(e)*distance,1.15+Math.sin(e)*distance,Math.cos(a)*Math.cos(e)*distance)
- cam.fov=2*Math.atan(18/((53-k*1.3)*Math.min(cam.aspect,3.16)))/D
+ const a=params.az*D,e=(18.5-params.az*.107)*D
+ const distance=35
+ cam.position.set(Math.sin(a)*Math.cos(e)*distance,1.52+Math.sin(e)*distance,Math.cos(a)*Math.cos(e)*distance)
+ cam.fov=2*Math.atan(18/(53*Math.min(cam.aspect,2.82)))/D
  cam.lookAt(look);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]=-.108
  core.position.y=.016*Math.sin(time*.85);core.rotation.x=.0065*Math.cos(time*.83);core.rotation.z=.0029*Math.sin(time*.55)
- liquid.material.uniforms.tick.value=time
- mirCam.copy(cam);mirCam.position.y=-cam.position.y;mirCam.lookAt(0,-1.15,0)
+ freight.sync(gl);liquid.material.uniforms.tick.value=time
+ mirCam.copy(cam);mirCam.position.y=-cam.position.y;mirCam.lookAt(0,-1.52,0)
  liquid.visible=false;gl.setRenderTarget(reflection);gl.render(scene,mirCam);gl.setRenderTarget(null);liquid.visible=true
  }
  gl.render(scene,cam)
+ if(freight)freight.annotate(cam,canvas)
  }
  function tick(t){
  if(disposed)return
@@ -196,8 +189,8 @@ export async function attach(name,el,settings){
  const opts=coin?{turn:Math.PI*value+Math.PI*2*(instant?0:Math.floor(params.turn/(Math.PI*2))+1)}:{az:value}
  gsap.to(params,{...opts,overwrite:true,duration:instant||calm?0:coin?.97:1.25,ease:'power2.inOut',onUpdate:()=>{pending=true}})
  }
- return {pose,lift,pause(value){halt=value},dispose(){
- disposed=true;bays.forEach(bay=>{gsap.killTweensOf(bay.position);bay.position.y=0});gsap.killTweensOf(params);cancelAnimationFrame(raf);resize.disconnect()
+ return {pose,repaint(){pending=true},pause(value){halt=value},dispose(){
+ disposed=true;freight?.dispose();gsap.killTweensOf(params);cancelAnimationFrame(raf);resize.disconnect()
  liquid?.geometry.dispose();liquid?.material.dispose();reflection?.dispose();env?.dispose()
  scene.traverse(m=>m.shadow?.dispose());lights.forEach(s=>s.material.dispose());sparkle?.dispose();core.remove(object);gl.renderLists.dispose()
  }}

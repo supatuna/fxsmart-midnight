@@ -72,10 +72,12 @@ function render(){
 }
 function book(){
 
- page.innerHTML=head(btn('export','Xuất CSV','download','btn','aria-label="Xuất CSV"')+btn('add','Thêm thanh toán','plus','btn primary'),true)+`
- <div class="summary"><section class="ocean" aria-label="Tổng các kỳ chưa hoàn tất">
- <div class="harbor" id="harbor"><img id="baseBoat" src="assets/bow39.webp" alt=""><canvas class="stage3" id="model" aria-hidden="true"></canvas><div class="skyline"></div></div><canvas id="routeMap" aria-hidden="true"></canvas>
+ page.innerHTML=head(btn('export','Xuất CSV','download','btn','aria-label="Xuất CSV"')+btn('add','Thêm hợp đồng','plus','btn primary'),true)+`
+ <div class="summary"><section class="ocean" aria-label="Hợp đồng trên tàu">
+ <div class="harbor" id="harbor"><img id="baseBoat" src="assets/deck27.webp" alt=""><canvas class="stage3" id="model" aria-hidden="true"></canvas><div class="skyline"></div><canvas id="crates" aria-hidden="true"></canvas></div><canvas id="routeMap" aria-hidden="true"></canvas>
  <button type="button" id="orbit" aria-label="Đổi góc nhìn tàu hàng" title="Kéo ngang để xoay tàu"></button>
+ <div class="manifest" id="manifest"></div>
+ <div class="pinLayer"><div id="callout" hidden></div><button id="cargoTag" hidden></button></div>
  <div class="heroControls">${btn("lift","","cube","cam lift",'title="Tách kiện hàng · Mô phỏng USD tăng 100 đ" aria-label="Tách kiện hàng" aria-pressed="false"')}${btn("angle","Đổi góc nhìn","orbit","cam",'title="Đổi góc nhìn"')}${btn("pause","",Studio.paused?"play":"pause","motionSwitch",'aria-label="'+(Studio.paused?'Phát':'Tạm dừng')+' hiệu ứng"')}</div>
  <div class="figures" aria-live="polite"></div></section>
  </div>
@@ -120,8 +122,9 @@ function grid(){
  const list=filtered(),ct=list.length,max=Math.ceil(ct/limit)||1;pno=Math.min(max,pno);let start=(pno-1)*limit
  const sort=(field,text)=>btn('sort:'+field,text+ic('sort',14),'','sort '+(order===field?'selected':''))
  $('#grid').innerHTML=ct?`<table class="book"><thead><tr><th>Đối tác / Hợp đồng</th><th>Loại</th><th>${sort('date','Hạn thanh toán')}</th><th class="num">${sort('qty','Giá trị (USD)')}</th><th class="num">Dự kiến (VND)</th><th class="num">So với dự toán</th><th></th></tr></thead><tbody>
- ${list.slice(start,start+limit).map(r=>{let b=best(r);return `<tr data-a="open:${r.id}"><td>${partner(r)}</td><td>${typeMark(r)}</td><td>${date(r.date)}</td><td class="num heavy">${fmt(r.qty)}<span class="mobile"> USD</span></td><td class="num">${b?fmt(b.net):'—'}<span class="mobile"> VND</span></td><td class="num">${difference(r,b)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Xem '+r.id+'"')}</td></tr>`}).join('')}
+ ${list.slice(start,start+limit).map(r=>{let b=best(r);return `<tr class="shipmentRow" data-ref="${r.id}" data-a="pick:${r.id}" title="Chọn lô hàng ${r.id}"><td><button class="pickRow" data-a="pick:${r.id}" aria-pressed="false" aria-label="Chọn ${r.id} · ${esc(r.name)} · ${Cargo.count(r)} container">${partner(r)}</button></td><td>${typeMark(r)}</td><td>${date(r.date)}</td><td class="num heavy">${fmt(r.qty)}<span class="mobile"> USD</span></td><td class="num">${b?fmt(b.net):'—'}<span class="mobile"> VND</span></td><td class="num">${difference(r,b)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Xem '+r.id+'"')}</td></tr>`}).join('')}
  </tbody></table><div class="foot"><span>Hiển thị ${start+1}–${Math.min(start+limit,ct)} trong ${ct} kỳ</span><div>${btn('pg:'+(pno-1),'','back','pagebtn','aria-label="Trang trước" '+(pno===1?'disabled':''))}${Array.from({length:max},(_,i)=>btn('pg:'+(i+1),i+1,'','pagebtn '+(pno===i+1?'active':''))).join('')}${btn('pg:'+(pno+1),'','next','pagebtn','aria-label="Trang sau" '+(pno===max?'disabled':''))}</div></div>`:empty('Không tìm thấy kỳ thanh toán',btn('clear','Xóa bộ lọc'))
+ Cargo.highlight()
 }
 function modal(title,body,wide=false){
  dlg.className=wide?'wide':''
@@ -148,23 +151,24 @@ const submit=(label,back='close')=>`<div class="submit">${btn(back,'Hủy','','b
 const note=(txt,cl='')=>`<div class="note ${cl}">${ic('info',18)}<div>${txt}</div></div>`
 function formRow(id){
  let r=find(id)||{date:(state.month==='all'?DEFAULT_MONTH:state.month)+'-25',type:'out',locked:0}
- modal(id?'Chỉnh sửa '+r.id:'Thêm thanh toán',`<form data-form="row" data-id="${id||''}"><div class="fields">
+ modal(id?'Chỉnh sửa '+r.id:'Thêm hợp đồng',`<form data-form="row" data-id="${id||''}"><div class="fields">
  ${field('Tên đối tác','name',r.name,'text','required maxlength="65" placeholder="Tên doanh nghiệp"')}
  ${choose('Loại thanh toán','type',[['out','Phải trả · Nhập khẩu'],['in','Phải thu · Xuất khẩu']],r.type)}
  ${field('Hạn thanh toán','date',r.date,'date','required min="2025-01-01" max="2030-12-31"')}
- ${num('Giá trị kỳ (USD)','qty',r.qty,'required min="1" max="100000000" placeholder="20000"')}
+ ${num('Số container','containers',id?Cargo.count(r):3,'required min="1" max="12" step="1" aria-describedby="unitGuide"')}
+ ${num('Giá trị hợp đồng (USD)','qty',r.qty,'required min="1" max="100000000" placeholder="20000"')}
  ${num('Dự toán (VND)','budget',r.budget,'required min="1" max="9999999999999" placeholder="525000000"')}
  ${num('Đã chốt tỷ giá (USD)','locked',r.locked)}
  ${num('Tỷ giá đã chốt (VND/USD)','fixed',r.fixed||'','min="1" max="100000" placeholder="Nếu đã chốt"')}
  ${id?field('Lý do chỉnh sửa','reason','','text','maxlength="120" placeholder="Điều chỉnh theo hợp đồng"'):''}
- </div><p class="sub">Nhập số nguyên không có dấu phân cách. Chỉ phần chưa chốt chịu tác động khi tỷ giá thay đổi.</p><p class="error" role="alert"></p>${submit(id?'Lưu thay đổi':'Thêm thanh toán',id?'open:'+id:'close')}</form>`)
+ </div><div id="unitGuide">${ic('cube',19)}<span>Mỗi hợp đồng hiển thị từ 1 đến 12 container trên tàu. Số container chỉ dùng để minh họa.</span></div><p class="error" role="alert"></p>${submit(id?'Lưu thay đổi':'Tạo hợp đồng',id?'open:'+id:'close')}</form>`)
 }
 function openRow(id){
  const r=find(id);if(!r)return
  if(focusId!==id) {simBank='';simDelta=0}; focusId=id;const b=best(r),out=r.type==='out'
  modal('Chi tiết thanh toán',`<div class="ticketLayout">${drawDossier(r,b)}<div class="specs"><div class="spread detail">${partner(r)}${typeMark(r)}</div>
  <div class="facts">
- ${[['Hạn thanh toán',date(r.date)],['Giá trị kỳ',fmt(r.qty)+' USD'],['Đã chốt tỷ giá',fmt(r.locked)+' USD'],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(b.net)+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
+ ${[['Hạn thanh toán',date(r.date)],['Giá trị · '+Cargo.count(r)+' container',fmt(r.qty)+' USD'],['Đã chốt tỷ giá',fmt(r.locked)+' USD'],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(b.net)+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
  </div>
  <div class="spread dline"><b>So với dự toán</b>${difference(r,b)}</div>
  ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid&&x.net===b.net).length>1?'Đồng hạng tốt nhất · ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+fmt(b.rate)+' VND/USD · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/USD.':'')):note('Cần thêm báo giá còn hiệu lực.')}
@@ -209,7 +213,7 @@ function quoteForm(code){
 }
 function compare(){
  let options=state.rows.filter(r=>!r.paid)
- if(!options.length){page.innerHTML=head('')+empty('Chưa có kỳ đang mở',btn('add','Thêm thanh toán','plus','btn primary'));return}
+ if(!options.length){page.innerHTML=head('')+empty('Chưa có kỳ đang mở',btn('add','Thêm hợp đồng','plus','btn primary'));return}
  let r=options.find(r=>r.id===focusId)||options[0];focusId=r.id
  let list=ranked(r),valid=list.filter(b=>b.valid),b=valid[0],next=valid[1],out=r.type==='out'
  let why=''
@@ -254,7 +258,7 @@ function cash(){
 function resetFilter(){q='';status=type='all';order='date';rev=false;pno=1}
 function csv(){
  let rows=filtered();if(!rows.length){notify('Không có dữ liệu để xuất');return}
- let grid=[['Mã kỳ','Đối tác','Loại','Hạn','Giá trị USD','Đã chốt USD','Dự toán VND','Dự kiến VND','Ngân hàng mẫu','Trạng thái'],...rows.map(r=>[r.id,r.name,r.type==='out'?'Phải trả':'Phải thu',date(r.date),r.qty,r.locked,r.budget,best(r)?.net??'',best(r)?.name??'',r.paid?'Hoàn tất':'Đang mở'])]
+ let grid=[['Mã kỳ','Đối tác','Số container','Loại','Hạn','Giá trị USD','Đã chốt USD','Dự toán VND','Dự kiến VND','Ngân hàng mẫu','Trạng thái'],...rows.map(r=>[r.id,r.name,Cargo.count(r),r.type==='out'?'Phải trả':'Phải thu',date(r.date),r.qty,r.locked,r.budget,best(r)?.net??'',best(r)?.name??'',r.paid?'Hoàn tất':'Đang mở'])]
  let data=grid.map(row=>row.map(a=>'"'+String(a).replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+data],{type:'text/csv;charset=utf-8;'}));a.download='FXSmart-mau-'+state.month+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
@@ -265,6 +269,9 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return
  e.preventDefault();const [a,x]=el.dataset.a.split(':'),r=find(x)
  switch(a){
+ case 'pick':Cargo.select(x);break
+ case 'overview':Cargo.clear();break
+ case 'deck':Cargo.step(+x);break
  case 'lift':Studio.lift();break
  case 'angle':Studio.angle();break
  case 'pause':Studio.toggle(el);break
@@ -316,16 +323,18 @@ dlg.addEventListener('submit',e=>{
  let msg=''
  if(kind==='row'){
  if(!f.name.trim())return err('Hãy điền tên đối tác.')
+ if(!Number.isInteger(+f.containers)||+f.containers<1||+f.containers>12)return err('Số container phải là số nguyên từ 1 đến 12.')
  if(+f.locked>+f.qty)return err('Số USD đã chốt không thể vượt giá trị kỳ.')
  if(+f.locked&&!+f.fixed)return err('Nhập tỷ giá đã chốt.')
- const old=find(form.dataset.id),id=old?.id||(f.type==='out'?'NK-':'XK-')+String(state.seq++).padStart(3,'0'),row={id,name:f.name.trim(),type:f.type,date:f.date,qty:+f.qty,budget:+f.budget,locked:+f.locked,fixed:+f.locked?+f.fixed:0}
+ const old=find(form.dataset.id),id=old?.id||(f.type==='out'?'NK-':'XK-')+String(state.seq++).padStart(3,'0'),row={id,containers:+f.containers,name:f.name.trim(),type:f.type,date:f.date,qty:+f.qty,budget:+f.budget,locked:+f.locked,fixed:+f.locked?+f.fixed:0}
+ const before=old?Cargo.count(old):0
  if(old){
  const changed=['date','qty','type','locked'].some(k=>row[k]!==old[k])
  if(changed)old.quotes={}
  old.log.unshift(new Date().toLocaleString('vi-VN')+' · '+(f.reason.trim()||'Cập nhật kỳ')+' · Dự toán trước sửa '+fmt(old.budget)+' đ'+(changed?' · Đặt lại báo giá theo kỳ mới':''))
  Object.assign(old,row)
  }else state.rows.unshift({...row,logo:(state.seq-1)%8,original:row.budget,paid:false,quotes:{},log:[]})
- state.month=row.date.slice(0,7);focusId=id;resetFilter();view='book';pno=Math.floor(filtered().findIndex(r=>r.id===id)/limit)+1;msg=old?'Đã lưu thay đổi':'Đã thêm '+id
+ Cargo.prepare(id,before);simBank='';simDelta=0;state.month=row.date.slice(0,7);focusId=id;resetFilter();view='book';pno=Math.floor(filtered().findIndex(r=>r.id===id)/limit)+1;msg=(old?'Đã cập nhật ':'Đã tạo ')+id+' · '+row.containers+' container';window.scrollTo(0,0)
  }
  if(kind==='quote'){
  const r=find(focusId),code=form.dataset.code,fee=f.fee===''?null:+f.fee

@@ -1,0 +1,79 @@
+/* Keep the deck, interactive labels and picking surface aligned. */
+.summary{--ht:clamp(291px,24.6vw,379px)}
+.ocean{--dock:73%;--inset:0 0 0 auto;--shipHeight:100%;padding-bottom:30px}
+.ocean .harbor,.ocean .pinLayer,#orbit{position:absolute;inset:var(--inset);width:var(--dock);height:var(--shipHeight)}
+.ocean .harbor{mask-image:linear-gradient(90deg,transparent 0%,#000 31%)}
+#orbit{z-index:0;display:block}
+#routeMap{transition:opacity .55s}
+.selectedCargo #routeMap{opacity:.17}
+#crates{z-index:2}
+.skyline{mask-image:linear-gradient(180deg,#000 12%,transparent 20%),linear-gradient(90deg,transparent 48%,#000 69%);mask-composite:intersect}
+.pinLayer{pointer-events:none;z-index:3}
+#cargoTag,#callout{position:absolute;top:0;left:0;will-change:transform}
+#cargoTag[hidden],#callout[hidden]{display:none}
+#cargoTag{min-height:32px;padding:6px 12px;gap:7px;border:1px solid #4dcdedd1;background:#031d36f2;border-radius:10px;font-size:.813rem;letter-spacing:-.018em;color:#6ceeff;box-shadow:0 0 24px #0ad1ff21;pointer-events:auto;white-space:nowrap}
+#cargoTag b{color:white}
+#cargoTag:hover{background:#0a395d}
+#callout{width:1px;background:#88f6ff}
+#callout:after{content:"";position:absolute;bottom:-4px;left:-4px;width:7px;height:7px;border-radius:50%;background:#fff;border:1px solid cyan;box-shadow:0 0 0 5px #80ebff57,0 0 15px 6px #42d6ff}
+.manifest,.manifest span,.shipActions,.shipBtn,.shipmentTop,#unitGuide{display:flex;gap:9px;align-items:center}
+.manifest{position:absolute;z-index:3;bottom:22px;left:3%;font-weight:500;color:#b6cbe6;font-size:.885rem}
+.manifest span svg{color:#58e3ff}
+.manifest i{width:3px;height:3px;background:#8fa7bf;border-radius:50%}
+.deckArrow{min-width:26px;min-height:26px;border-radius:8px;background:#102c4a;border:1px solid #2a5472;color:#b3edff}
+.shipment{width:min(34vw,530px);position:relative;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start}
+.shipmentTop{font-size:.89rem;color:#9fc6ea;gap:13px}
+.shipmentTop .type{font-size:.88rem}
+.shipment h2{font-size:clamp(1.25rem,1.61vw,1.66rem);line-height:1.35;margin:10px 0 3px;white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.shipSum{font-weight:700;font-size:clamp(1.95rem,3vw,2.9rem);letter-spacing:-.04em}
+.shipSum em{font-style:normal;font-size:.63em;font-weight:500;color:#dcefff}
+.shipDelta{color:#c7daf1;margin-top:7px;font-size:clamp(.84rem,1.14vw,1.04rem)}
+.shipDelta b{color:#80efff}
+.shipActions{margin-top:20px;gap:12px;pointer-events:auto}
+.shipBtn{border-radius:9px;background:#1154cb;color:white;font-size:.865rem;min-height:37px;padding:0 13px}
+.shipBtn svg{width:16px}
+.shipBtn.subtle{background:#0a233fc7;color:#c2defa;border:1px solid #284867}
+.shipBtn:hover,.deckArrow:hover{background:#1867ef}
+.pickRow{justify-content:flex-start;min-width:0;text-align:left;color:inherit;max-width:100%}
+.pickRow .partner{min-width:0}
+.book tr.shipmentRow{cursor:pointer}
+.book .shipmentRow.marked,.book .shipmentRow.marked:hover{background:linear-gradient(90deg,#0c3154,#0b2441 45%,#0a1e38);box-shadow:inset 3px 0 #41edff}
+.book .shipmentRow.marked .partner small{color:#73eaff}
+.book .shipmentRow.marked .iconbtn{color:#8aebff}
+#unitGuide{margin-top:18px;padding:12px 14px;background:#0d233e;border-radius:11px;font-size:.84rem;line-height:1.45;color:#bcd1e9}
+#unitGuide svg{color:#68e4ff}
+@media(max-width:1050px){
+ .summary{--ht:273px}.manifest{bottom:17px;font-size:.8rem}
+ .shipment{width:38vw}.shipActions{margin-top:13px}.shipDelta{font-size:.8rem}
+ .shipment h2{margin:6px 0 1px}.shipBtn{min-height:33px;font-size:.8rem}
+ #cargoTag{font-size:.76rem;min-height:30px;padding:5px 8px}
+ .ocean{padding-left:3%}
+}
+@media(max-width:780px){
+ .summary{--ht:256px}.shipment{width:37vw}.shipDelta{max-width:220px;line-height:1.38;margin-top:4px}
+ .shipment h2{font-size:1.06rem}.shipBtn{padding:0 9px;gap:5px}.shipActions{gap:6px;margin-top:10px}
+ .shipSum{font-size:1.67rem}.shipmentTop .type{font-size:.78rem}
+ .ocean .harbor{mask-image:linear-gradient(90deg,transparent 0%,#000 32%)}
+}
+@media(max-width:620px){
+ .summary{--ht:clamp(352px,84vw,408px)}
+ .ocean{padding:18px 5%;--dock:111%;--inset:auto -3% 17px auto;--shipHeight:65%}
+ .ocean .harbor{mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 80%,transparent 100%)}
+ .ocean .skyline{opacity:.6}
+ #routeMap{opacity:.22}.selectedCargo #routeMap{opacity:.08}
+ .heroControls{left:auto;right:13px;bottom:12px;gap:5px}
+ .heroControls button{min-height:31px}
+ .heroControls .cam,.heroControls .motionSwitch{width:31px}
+ .manifest{left:5%;bottom:21px;font-size:.77rem;gap:5px}
+ .manifest span{gap:6px}
+ .manifest:has(.deckArrow){bottom:15px}.manifest:has(.deckArrow) svg:not(.deckArrow svg){display:none}
+ .shipment{width:100%;grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .shipmentTop{grid-column:1;grid-row:1;gap:8px}.shipment h2{grid-column:1;grid-row:2;margin:0}
+ .shipActions{grid-column:2;grid-row:1;margin:0;justify-self:end}
+ .shipBtn{padding:0 8px;min-height:26px;font-size:.77rem}.shipBtn svg{display:none}
+ .shipSum{grid-row:2;grid-column:2;font-size:1.26rem;justify-self:end;align-self:center}
+ .shipDelta{grid-row:3;grid-column:span 2;max-width:none;margin:0}
+ #cargoTag{font-size:.71rem;min-height:26px;padding:4px 7px;gap:5px}
+ #cargoTag svg{width:13px}
+}
+@media(max-width:395px){.manifest span svg{display:none}.manifest{font-size:.7rem}.deckArrow{min-width:21px}.shipBtn{font-size:.69rem}.shipmentTop{font-size:.78rem;gap:4px}.shipmentTop .type{padding:4px .3rem}.shipSum{font-size:1.02rem}.shipment h2{font-size:1rem}.heroControls{gap:4px;right:9px}.heroControls .cam,.heroControls .motionSwitch{width:28px;min-height:28px}}

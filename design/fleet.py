@@ -1,4 +1,4 @@
-"""FXSmart. Regenerate the ship with blender -b -t 8 -P design/fleet.py -- 35 2200 8 export."""
+"""FXSmart. Regenerate the ship with blender -b -t 8 -P design/fleet.py -- 27 1800 10 export."""
 import math,sys,os,random,bpy
 from math import pi,cos,sin
 from mathutils import Vector
@@ -10,10 +10,10 @@ sc=bpy.context.scene
 sc.render.engine='CYCLES'
 sc.cycles.samples=samples;sc.cycles.use_denoising=False
 sc.cycles.max_bounces=3;sc.cycles.diffuse_bounces=1;sc.cycles.glossy_bounces=2
-sc.render.resolution_x=width;sc.render.resolution_y=round(width/3.16);sc.render.resolution_percentage=100
+sc.render.resolution_x=width;sc.render.resolution_y=round(width/2.66);sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG';sc.render.film_transparent=False
 sc.view_settings.view_transform='Khronos PBR Neutral'
-sc.render.filepath=('/tmp/lift' if 'lift' in argv else '/tmp/ship')+str(int(angle))+'.png'
+sc.render.filepath=('/tmp/hull')+str(int(angle))+'.png'
 sc.world=bpy.data.worlds.new('pearl');sc.world.use_nodes=True
 sc.world.node_tree.nodes['Background'].inputs[0].default_value=(.026,.067,.20,1)
 sc.world.node_tree.nodes['Background'].inputs[1].default_value=.91
@@ -149,32 +149,17 @@ for side in [-1,1]:
   box(X+.54,j,2.827,.031,.023,.036,light)
  box(X,side*1.332,2.88,.08,.024,.031,light)
  box(X,0,3.651,.058,.06,.06,light)
+# Keel rails, deck guides and 10 cargo positions. The runtime loads the containers.
+for i in range(10):
+ x=-3.53+1.035*i; z=1.005+max(0,x-4.15)**1.6*.064
+ for j in [-.419,.419]:
+  box(x+j,0,z,.042,2.28,.034,frame)
+ for j in [-1.15,1.15]:
+  box(x,j,z+.013,.89,.024,.022,strip)
 h.finish()
-for i,x in enumerate([-6.865,-5.80,-3.60,-2.532,-1.464,-.396,.672,1.74,2.808,3.876,4.944,6.012]):
- b=Model('Bay%02d'%i)
- rows=7 if i==11 else 9
- for j in range(rows):
-  y=(j-(rows-1)/2)*.282
-  layers=(3,4,4,4,4,4,4,4,4,4,3,2)[i]
-  if j in (0,rows-1) and i in (2,5,9): layers-=1
-  for k in range(layers):
-   idx=rng.choices(range(6),weights=[1,1,2,3,3,3])[0]
-   col=containers[idx];z=1.151+.278*k
-   b.box(x,y,z,1.028,.271,.264,col)
-   if j in (0,rows-1):
-    sy=y+(.137 if j else -.137)
-    for q in range(25):b.box(x+(q-12)*.04,sy,z,.014,.009,.227,col)
-    for q in (-1,1):b.box(x+.497*q,sy,z,.019,.013,.253,col)
-   if k==layers-1:
-    for q in range(20):b.box(x+(q-9.5)*.05,y,z+.133,.02,.237,.009,col)
-   if i in (0,1,2,9,10,11):
-    d=1 if i not in (0,2) else -1
-    for q in (-1,1):b.box(x+.518*d,y+q*.077,z,.009,.01,.226,zinc if idx<3 else frame)
- bay=b.finish()
- if 'lift' in argv:bay.location.z=.95+(.28 if i%2==0 else 0)
 if write:
  bpy.ops.object.select_all(action='SELECT')
- bpy.ops.export_scene.gltf(filepath=os.path.abspath('dist/assets/liner.glb'),use_selection=True,export_format='GLB',export_animations=False,export_tangents=False)
+ bpy.ops.export_scene.gltf(filepath=os.path.abspath('dist/assets/freighter.glb'),use_selection=True,export_format='GLB',export_animations=False,export_tangents=False)
 if 'only' in argv:quit()
 # Silver water, choppy waves and a light wind
 bpy.ops.mesh.primitive_plane_add(size=500, location=(0,0,0))
@@ -237,10 +222,10 @@ sun=bpy.context.object;sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y'
 for loc,col,power_,size in [((-2,6,7),(.07,.32,1),920,6),((3,-1,5),(.14,.43,1),215,4),((-5,-1.6,2.15),(1,.48,.06),11,.5),((4,-1.59,1.19),(1,.38,.07),4,.46),((-.18,-1.48,1.18),(1,.5,.09),4,.45),((-2.25,-1.62,1.1),(1,.42,.09),2.8,.28),((6.82,-.67,1.87),(1,.42,.06),5,.52)]:
  bpy.ops.object.light_add(type='POINT',location=loc);l=bpy.context.object.data;l.color=col;l.energy=power_;l.shadow_soft_size=size
 bpy.ops.object.camera_add();cam=bpy.context.object;sc.camera=cam
-target=Vector((0,0,1.15));a=math.radians(angle);e=math.radians(14.5 if angle<=41 else (10.9 if angle<75 else 10.5))
+target=Vector((0,0,1.52));a=math.radians(angle);e=math.radians(18.5-angle*.107)
 cam.location=target+Vector((sin(a)*cos(e),-cos(a)*cos(e),sin(e)))*35
 cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.lens=53 if angle<=41 else 51.7;cam.data.shift_x=-.054
+cam.data.lens=53;cam.data.shift_x=-.054
 sc.use_nodes=True; nt=sc.node_tree;nt.nodes.clear()
 raw=nt.nodes.new('CompositorNodeRLayers');glowpass=nt.nodes.new('CompositorNodeGlare');glowpass.glare_type='FOG_GLOW';glowpass.quality='HIGH';glowpass.threshold=.67;glowpass.size=7
 output=nt.nodes.new('CompositorNodeComposite');nt.links.new(raw.outputs[0],glowpass.inputs[0]);nt.links.new(glowpass.outputs[0],output.inputs[0])

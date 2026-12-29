@@ -10,7 +10,7 @@ function toggleTour(){
  if(!first){notify('Hãy tạo một kỳ thanh toán để trình diễn.');return}
  focusId=first.id;simBank='';simDelta=0;tourOn=true
  const show=k=>{dlg.close();view=k;render();window.scrollTo({top:0,behavior:'instant'})}
- const sequence=[[0,()=>show('book')],[880,()=>Studio.angle()],[1640,()=>Studio.lift()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[8750,()=>show('compare')],[9100,()=>Studio.bars()],[11900,()=>Studio.bars()],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
+ const sequence=[[0,()=>show('book')],[1050,()=>Cargo.select(first.id,null,true)],[2380,()=>Studio.angle()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[8750,()=>show('compare')],[9100,()=>Studio.bars()],[11900,()=>Studio.bars()],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
  tourQueue=sequence.map(([ms,f])=>setTimeout(f,ms))
 }
 document.addEventListener('pointerdown',e=>{if(tourOn&&!e.target.closest('[data-a="tour"]'))stopTour()},true)
@@ -37,13 +37,13 @@ function drawDossier(r,b){
  <div class="paperTabs">${cards.map(([t],i)=>btn('paper:'+i,t,'','docTab')).join('')}</div><small>Chứng từ minh họa</small></div>`
 }
 const Studio=(()=>{
- let lifted=false,paused=reducedMotion,run=0,scene=null,fees=true,front=true,az=39,lane=0
- const angles=[39,63,86,-13,13],cache=new Map()
+ let paused=reducedMotion,run=0,scene=null,fees=true,front=true,az=27,lane=0
+ const angles=[27,46,6,58],cache=new Map()
  function clean(){
- run++;scene?.dispose();scene=null;Harbor.stop()
+ run++;scene?.dispose();scene=null;Harbor.stop();Cargo.unmount()
  }
  function enter(name){
- const seq=run;lifted=false;az=39;front=true;fees=true
+ const seq=run;az=27;front=true;fees=true
  if(name==='compare'&&document.querySelector('.bankHero')){bars(true);return}
  if(name==='cash'){
  const options=$('[name=port]');lane=options?Math.max(0,options.selectedIndex):0
@@ -53,7 +53,7 @@ const Studio=(()=>{
  const entry=$('#coinValue');entry.oninput=()=>convert();convert()
  }
  if(name==='book'){
- Harbor.start();initDrag()
+ Cargo.mount();Harbor.start();initDrag()
  if(!reducedMotion)for(const el of document.querySelectorAll('.figures .amount'))gsap.fromTo(el,{opacity:.35,y:7},{opacity:1,y:0,duration:.56,ease:'power3.out',clearProps:'transform,opacity'})
  }
  if(!['cash','book','rates'].includes(name))return
@@ -63,7 +63,7 @@ const Studio=(()=>{
  const result=await engine.attach(name,el,{paused:paused||reducedMotion,city:route(),active:()=>seq===run})
  if(seq!==run){result?.dispose();return}
  scene=result;if(!scene)return
- if(name==='book'){scene.pose(az,true);scene.lift(lifted,true);scene.pause(paused)}
+ if(name==='book'){scene.pose(az,true);scene.pause(paused);Cargo.live(true);scene.repaint()}
  if(name==='rates')scene.pose(front?0:1,true)
  if(name!=='cash')document.getElementById('model').parentElement.classList.add('live')
  }).catch(e=>console.warn('Đã chuyển sang ảnh dựng từ Blender.',e))
@@ -72,14 +72,18 @@ const Studio=(()=>{
  const orbit=$('#orbit');let drag
  orbit.onpointerdown=e=>{drag={x:e.clientX,a:az,moved:false};orbit.setPointerCapture(e.pointerId)}
  orbit.onpointermove=e=>{
- if(!drag)return
+ if(!drag){const id=Cargo.hit(e.clientX,e.clientY);orbit.style.cursor=id?'pointer':'';orbit.title=id?'Xem lô hàng '+id:'Kéo ngang để xoay tàu';return}
  let offset=e.clientX-drag.x
  if(Math.abs(offset)>4)drag.moved=true
  if(!drag.moved)return
- if(scene){az=Math.min(88,Math.max(-16,drag.a-offset*.24));scene.pose(az,true)}
+ if(scene&&Cargo.gpu){az=Math.min(60,Math.max(4,drag.a-offset*.22));scene.pose(az,true)}
  else{let aim=drag.a-offset*.26,k=angles.reduce((a,b)=>Math.abs(b-aim)<Math.abs(a-aim)?b:a);if(az!==k)angle(k)}
  }
- orbit.onpointerup=()=>{if(!drag?.moved)angle();drag=null}
+ orbit.onpointerup=e=>{
+ if(drag&&!drag.moved){const id=Cargo.hit(e.clientX,e.clientY);if(id)Cargo.select(id,null,true);else angle()}
+ if(drag?.moved&&scene)frameBoat()
+ drag=null
+ }
  orbit.onpointercancel=()=>drag=null
  orbit.onkeydown=e=>{if(['Enter',' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();angle()}}
  orbit.addEventListener('click',e=>{if(e.detail===0)angle()})
@@ -91,25 +95,15 @@ const Studio=(()=>{
  if(scene)scene.pose(az,false)
  frameBoat()
  }
- function lift(){
- const btn=$('.heroControls .lift')
- if(!btn)return
- lifted=!lifted
- btn.setAttribute('aria-pressed',String(lifted))
- btn.setAttribute('aria-label',lifted?'Xếp hàng lên tàu':'Tách kiện hàng')
- btn.title=lifted?'Xếp hàng lên tàu · Xem tổng phải trả và phải thu':'Tách kiện hàng · Mô phỏng USD tăng 100 đ'
- bookTotals(lifted)
- if(!reducedMotion)gsap.fromTo('.figures .kpi',{opacity:.22,y:8},{opacity:1,y:0,stagger:.06,duration:.41,clearProps:'opacity,transform'})
- scene?.lift(lifted)
- frameBoat()
- }
+ function lift(){Cargo.clear(!Cargo.expanded)}
+ function repaint(){scene?.repaint()}
  function frameBoat(){
  const img=$('#baseBoat')
- const url=()=> 'assets/'+(lifted?'lift':'bow')+angles.reduce((a,b)=>Math.abs(b-az)<Math.abs(a-az)?b:a)+'.webp'
+ const nearest=()=>angles.reduce((a,b)=>Math.abs(b-az)<Math.abs(a-az)?b:a);const url=()=> 'assets/deck'+nearest()+'.webp'
  const target=url()
  if(!cache.has(target)){let frame=new Image();frame.src=target;cache.set(target,frame)}
- cache.get(target).decode().then(()=>{if(target!==url()||!img.isConnected)return;img.src=target
- if(!reducedMotion&&!scene)gsap.fromTo(img,{opacity:.23},{opacity:1,duration:.38,clearProps:'opacity'})}).catch(()=>{})
+ cache.get(target).decode().then(()=>{if(target!==url()||!img.isConnected)return;img.src=target;Cargo.pose(nearest())
+ if(!reducedMotion&&!scene)gsap.fromTo([img,$('#crates')],{opacity:.42},{opacity:1,duration:.32,clearProps:'opacity',overwrite:true})}).catch(()=>{})
  }
  function toggle(el){Harbor.toggle(el);paused=Harbor.paused;scene?.pause(paused)}
  function convert(){
@@ -181,5 +175,5 @@ const Studio=(()=>{
  $('[data-a=earth]').hidden=!opt
  scene?.setRoute(r)
  }
- return {enter,clean,toggle,angle,lift,bars,flip,nextCity,paper,get paused(){return paused}}
+ return {enter,clean,toggle,angle,lift,repaint,bars,flip,nextCity,paper,get paused(){return paused}}
 })()
