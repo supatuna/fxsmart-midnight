@@ -1,5 +1,10 @@
 const $=s=>document.querySelector(s),page=$('#page'),dlg=$('#dialog')
 const svgs={
+ orbit:'<path d="M4 7a9 9 0 1 1-1 7M4 2v5h5"/><path d="m8 10 4-2 4 2v5l-4 2-4-2zM8 10l4 2 4-2m-4 2v5"/>',
+ film:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5-3.5z" fill="currentColor"/>',
+ sheet:'<path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/>',
+ world:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18"/>',
+
  cube:'<path d="m12 2 9 5.1v10L12 22l-9-4.9v-10zM3 7.1l9 5 9-5M12 12v10m-4.5-17.4 9 5"/>',
  play:'<path d="m6 4 13 8-13 8Z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
  ledger:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-13h4m-4 4h4m-4 4h3"/>',
@@ -52,54 +57,39 @@ function typeMark(r){return mask(r.type,r.type==='out'?'Phải trả':'Phải th
 function difference(r,b=best(r)){if(r.paid)return '<span class="chip neutral">Hoàn tất</span>';if(!b)return '<span class="chip neutral">Thiếu giá</span>';let label=r.type==='out'?(b.diff<0?'Vượt':'Dư'):(b.diff<0?'Thiếu':'Thêm');return `<span class="chip ${b.diff<0?'red':b.diff>0?'green':'neutral'}">${b.diff===0?'Đúng dự toán':label+' '+fmt(Math.abs(b.diff))}</span>`}
 function bar(){
 const alerts=warnings()
-$('#bar').innerHTML=`<button class="brand" data-a="nav:book"><img src="icon.svg" alt="">FXSmart</button><nav>${Object.entries(labels).map(([k,[i,l]])=>btn('nav:'+k,l,i,'navlink '+(view===k?'active':''),view===k?'aria-current="page"':'')).join('')}</nav><div class="tools">${btn('demo','Dữ liệu mẫu','demo','demo')}${btn('alerts',alerts.length?'<b></b>':'','bell','iconbtn bell','aria-label="Thông báo"')}<div class="vr"></div>${btn('profile','<span class="avatar">MA</span>'+ic('down',15),'','profile','aria-label="Tài khoản mẫu"')}</div>`
+$('#bar').innerHTML=`<button class="brand" data-a="nav:book"><img src="icon.svg" alt="">FXSmart</button><nav>${Object.entries(labels).map(([k,[i,l]])=>btn('nav:'+k,l,i,'navlink '+(view===k?'active':''),view===k?'aria-current="page"':'')).join('')}</nav><div class="tools">${btn('demo','Dữ liệu mẫu','demo','demo')}${btn('tour',tourOn?'Dừng':'',tourOn?'pause':'film',tourOn?'demo running':'iconbtn tour','aria-label="'+(tourOn?'Dừng trình diễn':'Trình diễn tự động')+'" title="'+(tourOn?'Dừng trình diễn':'Trình diễn tự động')+'"')}${btn('alerts' ,alerts.length?'<b></b>':'','bell','iconbtn bell','aria-label="Thông báo"')}<div class="vr"></div>${btn('profile','<span class="avatar">MA</span>'+ic('down',15),'','profile','aria-label="Tài khoản mẫu"')}</div>`
 }
 function monthPicker(){
  let months=[...new Set([DEFAULT_MONTH,...state.rows.map(r=>r.date.slice(0,7))])].sort()
  return `<div class="datePick">${ic('calendar',17)}${sel('month',[...months.map(m=>[m,dateStr(m)]),['all',dateStr('all')]],state.month,'Chọn tháng')}</div>`
 }
 function head(actions,period=false){return `<div class="pagehead"><div class="heading"><h1>${view==='rates'?'Tỷ giá ngân hàng':labels[view][1]}</h1>${period?monthPicker():''}</div><div class="actions">${actions}</div></div>`}
-function showTheater(scene){
- const opened=state.rows.filter(r=>!r.paid),rows=(view==='book'&&!dlg.open)?openRows():opened
- const choices=rows
- const r=choices.find(x=>x.id===focusId)||choices[0]
- if(!r){notify('Chọn tháng có kỳ đang mở để xem mô phỏng.');return}
- const theater=$('#theater')
- const models=choices.map(row=>({...row,banks:ranked(row).filter(b=>b.valid)}))
- window.fxModels={models,initial:r.id,scene}
- theater.innerHTML='<iframe src="motion/index.html" title="FXSmart 3D" allowfullscreen></iframe>'
- theater.showModal()
- Harbor.suspend(true)
- if(!reducedMotion)gsap.fromTo(theater,{opacity:.2,scale:.9},{opacity:1,scale:1,ease:'power3.out',duration:.48,clearProps:'opacity,transform'})
-}
-window.endTheater=(id,jump)=>{
- const changed=focusId!==id
- if(changed){focusId=id;simDelta=0;simBank=''}
- $('#theater').close()
- if(jump){dlg.close();view='compare';render();window.scrollTo(0,0)}
- else if(changed){if(dlg.open)openRow(id);else if(view==='compare')render()}
-}
-$('#theater').addEventListener('close',()=>{$('#theater').innerHTML='';delete window.fxModels;Harbor.suspend(false)})
 function render(){
- Harbor.stop();bar();document.title='FXSmart · '+labels[view][1]
- if(view==='book')book(); if(view==='compare')compare();if(view==='rates')rates();if(view==='cash')cash()
- if(view!=='book' && state.rows.some(r=>!r.paid)){
- const stage=view==='rates'?1:view==='compare'?2:0
- $('.pagehead .actions').insertAdjacentHTML('afterbegin',btn('theater:'+stage,'Xem 3D','cube','btn inpage','aria-label="Xem 3D"'))
- }
- if(!reducedMotion)gsap.fromTo('#page>.card,#page>.twocol,.summary,.pagehead',{opacity:.25,y:10},{opacity:1,y:0,clearProps:'opacity,transform',duration:.42,stagger:.045,ease:'power2.out'})
+ Studio.clean();bar();document.title='FXSmart · '+labels[view][1]
+ if(view==='book')book();if(view==='rates')rates();if(view==='cash')cash();if(view==='compare')compare()
+ Studio.enter(view)
+ if(!reducedMotion)gsap.fromTo('#page>.card,#page>.twocol,.summary,.pagehead',{opacity:.15,y:13,scale:.994},{opacity:1,y:0,scale:1,clearProps:'opacity,transform',duration:.46,stagger:.041,ease:'power3.out'})
 }
 function book(){
- const total=t=>openRows().filter(r=>r.type===t).reduce((a,r)=>a+r.qty,0)
+
  page.innerHTML=head(btn('export','Xuất CSV','download','btn','aria-label="Xuất CSV"')+btn('add','Thêm thanh toán','plus','btn primary'),true)+`
  <div class="summary"><section class="ocean" aria-label="Tổng các kỳ chưa hoàn tất">
- <div class="harbor" aria-hidden="true"></div><canvas id="routeMap" aria-hidden="true"></canvas>
- <button class="passage" data-a="theater:0" aria-label="Khám phá bản đồ 3D" title="Khám phá bản đồ 3D"></button>
- <button class="vessel" data-a="theater:4" aria-label="Xem tàu container 3D" title="Xem tàu container 3D"></button>
- <div class="heroControls">${btn("theater:0","Khám phá 3D","cube","cinema")}${btn("pause","",Harbor.paused?"play":"pause","motionSwitch",'aria-label="'+(Harbor.paused?'Phát':'Tạm dừng')+' hiệu ứng"')}</div>${['out','in'].map(t=>`<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>Tổng phải ${t==='out'?'trả':'thu'}</div><div class="amount">${fmt(total(t))} <em>USD</em></div></div>`).join('')}</section>
+ <div class="harbor" id="harbor"><img id="baseBoat" src="assets/bow39.webp" alt=""><canvas class="stage3" id="model" aria-hidden="true"></canvas><div class="skyline"></div></div><canvas id="routeMap" aria-hidden="true"></canvas>
+ <button type="button" id="orbit" aria-label="Đổi góc nhìn tàu hàng" title="Kéo ngang để xoay tàu"></button>
+ <div class="heroControls">${btn("lift","","cube","cam lift",'title="Tách kiện hàng · Mô phỏng USD tăng 100 đ" aria-label="Tách kiện hàng" aria-pressed="false"')}${btn("angle","Đổi góc nhìn","orbit","cam",'title="Đổi góc nhìn"')}${btn("pause","",Studio.paused?"play":"pause","motionSwitch",'aria-label="'+(Studio.paused?'Phát':'Tạm dừng')+' hiệu ứng"')}</div>
+ <div class="figures" aria-live="polite"></div></section>
  </div>
  <section class="card ledger"><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><label class="search">${ic('search')}<input type="search" id="query" placeholder="${window.innerWidth<530?'Tìm trong sổ...':'Tìm đối tác, hợp đồng...'}" value="${esc(q)}" aria-label="Tìm đối tác, hợp đồng"></label>${btn('filter','Bộ lọc'+(status!=='all'?' (1)':''),'filter','btn filter '+(status!=='all'?'blue':''))}</div></div><div id="grid"></div></section>`
- grid();Harbor.start()
+ grid()
+ bookTotals(false)
+}
+function bookTotals(lifted){
+ const rows=openRows(),panel=$('.figures')
+ const total=t=>rows.filter(r=>r.type===t).reduce((a,r)=>a+(lifted?(r.qty-r.locked)*100:r.qty),0)
+ panel.classList.toggle('riskMode',lifted)
+ panel.innerHTML=(lifted?'<div class="riskTitle">Nếu USD tăng 100 đ</div>':'')+['out','in'].map(t=>{
+ const title=lifted?(t==='out'?'Dự chi tăng':'Dự thu tăng'):(t==='out'?'Tổng phải trả':'Tổng phải thu')
+ return `<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>${title}</div><div class="amount">${fmt(total(t))} <em>${lifted?'VND':'USD'}</em></div></div>`}).join('')
  document.querySelectorAll('.amount').forEach(el=>{const n=el.textContent.trim().length; if(n>12)el.style.fontSize='clamp(16px,'+Math.min(2.65,34/n)+'vw,36px)'})
 }
 function flags(){return `<span class="flags"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#fff"/><path d="M0 2H30M0 6H30M0 10H30M0 14H30M0 18H30M0 22H30M0 26H30M0 30H30" stroke="#e0374d" stroke-width="2"/><path d="M0 0h16v16H0z" fill="#244795"/><path d="M3 4h12M1 7h14M1 10h14M1 13h14" stroke="white" stroke-dasharray="1 2" stroke-width="1.3"/></svg><svg viewBox="0 0 30 30"><path fill="#e92332" d="M0 0H30V30H0z"/><path fill="#ffdf37" d="m15 6 2 6h7l-5.5 4 2.2 6.7-5.7-4.2-5.7 4.2L11.5 16 6 12h7z"/></svg></span>`}
@@ -172,15 +162,15 @@ function formRow(id){
 function openRow(id){
  const r=find(id);if(!r)return
  if(focusId!==id) {simBank='';simDelta=0}; focusId=id;const b=best(r),out=r.type==='out'
- modal('Chi tiết thanh toán',`<div class="spread detail">${partner(r)}${typeMark(r)}</div>
+ modal('Chi tiết thanh toán',`<div class="ticketLayout">${drawDossier(r,b)}<div class="specs"><div class="spread detail">${partner(r)}${typeMark(r)}</div>
  <div class="facts">
  ${[['Hạn thanh toán',date(r.date)],['Giá trị kỳ',fmt(r.qty)+' USD'],['Đã chốt tỷ giá',fmt(r.locked)+' USD'],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(b.net)+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
  </div>
  <div class="spread dline"><b>So với dự toán</b>${difference(r,b)}</div>
  ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid&&x.net===b.net).length>1?'Đồng hạng tốt nhất · ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+fmt(b.rate)+' VND/USD · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/USD.':'')):note('Cần thêm báo giá còn hiệu lực.')}
  ${r.log.length?'<details><summary>Lịch sử thay đổi</summary><p>Dự toán gốc '+fmt(r.original)+' đ</p>'+r.log.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':''}
- ${!r.paid?btn('theater:3','Khám phá hợp đồng 3D','cube','btn showcase'):''}
- <div class="submit detailbuttons">${btn('del:'+id,'','trash','iconbtn danger','aria-label="Xóa kỳ thanh toán"')}${r.paid?btn('reopen:'+id,'Mở lại kỳ','refresh'):btn('edit:'+id,'Sửa','edit')+(b?btn('paid:'+id,'Hoàn tất','ok'):'')+btn('go:'+id,'So sánh','swap','btn primary')}</div>`)
+
+ <div class="submit detailbuttons">${btn('del:'+id,'','trash','iconbtn danger','aria-label="Xóa kỳ thanh toán"')}${r.paid?btn('reopen:'+id,'Mở lại kỳ','refresh'):btn('edit:'+id,'Sửa','edit')+(b?btn('paid:'+id,'Hoàn tất','ok'):'')+btn('go:'+id,'So sánh','swap','btn primary')}</div></div></div>`,true);Studio.paper(0,true)
 }
 function bankId(b){return '<span class="bankname"><span style="background:'+b.color+'">'+(b.code==='BID'?'BIDV':b.code)+'</span>'+b.name+'</span>'}
 function validity(b,fee=true){
@@ -190,8 +180,7 @@ function validity(b,fee=true){
 }
 function rates(){
  page.innerHTML=head(btn('scan','Quét tỷ giá','refresh','btn primary'))+`
- <div class="twocol ratesTop"><section class="card chart" id="chart"></section><section class="card quoteInfo"><h2>Tỷ giá tham khảo</h2><p>Biểu đồ hiển thị giá bán USD của BIDV trong bộ dữ liệu mẫu. Mỗi lần quét sẽ chuyển sang một bộ số mô phỏng khác.</p>
- <div class="sub">${mask('clock','Phiên mẫu lúc '+sampleTime()+' · 23/12/2026')}</div>${btn('nav:compare','So sánh theo kỳ','swap')}</section></div>
+ <div class="twocol ratesTop"><section class="card chart" id="chart"></section><section class="card quoteInfo">${coinBlock()}</section></div>
  <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">VND/USD</span></div>
  <div class="scroll"><table class="data bankgrid"><thead><tr><th>Ngân hàng</th><th class="num">Mua vào</th><th class="num">Bán ra</th><th class="num">Chênh lệch</th><th class="num">Biến động giá bán</th></tr></thead>
  <tbody>${state.bank.map(b=>{let delta=b.sell-(b.last??b.sell-10);return `<tr><td>${bankId(b)}</td><td class="num">${fmt(b.buy)}</td><td class="num heavy">${fmt(b.sell)}</td><td class="num">${fmt(b.sell-b.buy)}</td><td class="num ${delta<0?'neg':'pos'}">${delta>0?'+':''}${delta} đ</td></tr>`}).join('')}</tbody></table></div>
@@ -200,11 +189,11 @@ function rates(){
 }
 function sampleTime(){return '09:'+String(15+state.scan%40).padStart(2,'0')}
 function scan(){
- 
+
  state.scan++
  let shifts=[[0,0,0,0],[20,15,-10,5],[-15,40,15,-5],[30,-20,20,10]][state.scan%4]
  state.bank=baseBanks.map((b,i)=>({...b,last:state.bank[i].sell,sell:b.sell+shifts[i],buy:b.buy+shifts[i]}))
- save('Đã cập nhật 4 ngân hàng mẫu · '+sampleTime());render()
+ save('Đã cập nhật 4 ngân hàng mẫu · '+sampleTime());render();Studio.flip(true)
  if(!reducedMotion){
  gsap.from('.graph>svg',{clipPath:'inset(0 100% 0 0)',duration:.85,ease:'power2.inOut'})
  gsap.from('.bankgrid tbody tr',{duration:.55,rotateX:65,transformPerspective:580,stagger:.08,opacity:.2,clearProps:'transform,opacity'})
@@ -231,6 +220,7 @@ function compare(){
  page.innerHTML=head(btn('open:'+r.id,'Chi tiết kỳ','ledger'))+
  `<section class="card panel chooseRow"><div>${sel('periodId',options.map(r=>[r.id,r.id+' · '+r.name]),r.id,'Chọn kỳ thanh toán','periodId')}${typeMark(r)}</div>
  <div class="miniFacts">${[['Đến hạn',date(r.date)],['Chưa chốt',fmt(r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ']].map(([l,a])=>'<div><small>'+l+'</small><b>'+a+'</b></div>').join('')}</div></section>
+ ${bankViz(r,valid)}
  <section class="card panel"><div class="spread"><h2>${out?'Tổng chi sau phí':'Thực thu sau phí'}</h2><span class="sub">Đơn vị VND</span></div>
  <div class="scroll"><table class="data quotes ${out?'imports':'exports'}"><thead><tr><th>Ngân hàng</th><th class="num">${out?'Giá bán':'Giá mua'}</th><th class="num">Tổng phí</th><th class="num">${out?'Tổng chi':'Thực thu'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="${x.valid&&next&&x.net===b.net?'winner':''}" data-a="quote:${x.code}"><td>${bankId(x)}${r.quotes[x.code]?'<small>Giá riêng</small>':''}</td><td class="num">${fmt(x.rate)}</td><td class="num">${x.fee===null?'—':fmt(x.fee)}</td><td class="num heavy">${x.valid?fmt(x.net):'—'}</td><td>${x.valid&&next&&x.net===b.net?'<span class="chip pick">'+(next.net===b.net?'Đồng hạng':'Đề xuất')+'</span>':validity(x)}</td><td>${btn('quote:'+x.code,'','edit','iconbtn','aria-label="Sửa báo giá '+x.name+'"')}</td></tr>`).join('')}</tbody></table></div>
  <div class="sub slim">Báo giá mẫu cùng điều kiện chuyển khoản. Chọn một dòng để sửa giá, phí hoặc hiệu lực.</div></section>
@@ -256,8 +246,8 @@ function simResult(){
 }
 function cash(){
  let rows=cashList(state.rows,state.balance),issue=rows.find(x=>x.balance<0)
- page.innerHTML=head(btn('balance','Sửa số dư','edit'))+`<div class="twocol"><section class="card panel"><div class="sub">Số dư USD ban đầu</div><h2 class="big">${fmt(state.balance)} USD</h2><span class="sub">Dùng cho các kỳ đang mở, mọi tháng</span></section>
- <section class="card panel"><div class="sub">${issue?'Lần thiếu USD đầu tiên':'Số dư USD cuối kỳ'}</div><h2 class="big ${issue?'neg':'pos'}">${issue?fmt(-issue.balance):fmt(rows.at(-1)?.balance??state.balance)} USD</h2><span class="sub">${issue?date(issue.date)+' · '+esc(issue.name):'Đủ số dư theo lịch mẫu'}</span></section></div>
+ page.innerHTML=head(btn('balance','Sửa số dư','edit'))+`<div class="twocol cashTop"><div class="stats"><section class="card panel"><div class="sub">Số dư USD ban đầu</div><h2 class="big">${fmt(state.balance)} USD</h2><span class="sub">Dùng cho các kỳ đang mở, mọi tháng</span></section>
+ <section class="card panel"><div class="sub">${issue?'Lần thiếu USD đầu tiên':'Số dư USD cuối kỳ'}</div><h2 class="big ${issue?'neg':'pos'}">${issue?fmt(-issue.balance):fmt(rows.at(-1)?.balance??state.balance)} USD</h2><span class="sub">${issue?date(issue.date)+' · '+esc(issue.name):'Đủ số dư theo lịch mẫu'}</span></section></div>${globeBlock(rows)}</div>
  <section class="card panel"><h2>Lịch thu và trả USD</h2><p class="sub">Giả định giữ lại USD thu về, chưa mua bù phần thiếu. Phần đã chốt tỷ giá được xử lý riêng. Nếu trùng ngày, khoản trả được tính trước khoản thu.</p>
  ${rows.length?`<div class="scroll"><table class="data cashgrid"><thead><tr><th>Ngày</th><th>Đối tác / Hợp đồng</th><th class="num">Biến động (USD)</th><th class="num">Số dư (USD)</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr data-a="open:${r.id}"><td>${date(r.date)}</td><td>${partner(r)}</td><td class="num ${r.change<0?'neg':'pos'}">${r.change>0?'+':''}${fmt(r.change)}</td><td class="num heavy ${r.balance<0?'neg':''}">${fmt(r.balance)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Chi tiết '+r.id+'"')}</td></tr>`).join('')}</tbody></table></div>`:empty('Không có kỳ đang mở')}</section>`
 }
@@ -275,8 +265,14 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return
  e.preventDefault();const [a,x]=el.dataset.a.split(':'),r=find(x)
  switch(a){
- case 'pause':Harbor.toggle(el);break
- case 'theater':showTheater(Number(x));break
+ case 'lift':Studio.lift();break
+ case 'angle':Studio.angle();break
+ case 'pause':Studio.toggle(el);break
+ case 'tour':toggleTour();break
+ case 'flip':Studio.flip();break
+ case 'fees':Studio.bars();break
+ case 'earth':Studio.nextCity();break
+ case 'paper':Studio.paper(Number(x));break
  case 'nav':case 'go':dlg.close();view=a==='go'?'compare':x;if(a==='go')focusId=x;simDelta=0;simBank='';render();window.scrollTo(0,0);break
  case 'tab':type=x;pno=1;grid();if(!reducedMotion)gsap.from('.book tbody tr',{x:type==='out'?12:-12,opacity:.3,duration:.26,stagger:.025,clearProps:'opacity,transform'});break
  case 'pg':pno=Number(x);grid();break
@@ -312,7 +308,7 @@ document.addEventListener('change',e=>{
  if(name==='month'){state.month=value;resetFilter();save();render()}
  if(name==='range'){range=value;chart()}
  if(name==='periodId'){focusId=value;simBank='';simDelta=0;render()}
- if(name==='simBank'){simBank=value;simDelta=0;simResult()}
+ if(name==='port')Studio.nextCity(value);if(name==='simBank'){simBank=value;simDelta=0;simResult()}
 })
 dlg.addEventListener('submit',e=>{
  e.preventDefault()

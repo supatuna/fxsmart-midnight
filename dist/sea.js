@@ -2,7 +2,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)').matches
 const Harbor=(()=>{
  let canvas,ctx,w,h,d,small,frame,observer,visible=true,paused=reducedMotion,blocked=false,layer,tx=0,ty=0,x=0,y=0,at=0,time=860
  const twopi=Math.PI*2
- const map=(lon,lat)=>small?[w*(.145+(lon-106.7)*.0087),h*(.695-(lat-10.8)*.012)]:[w*(.325+(lon-106.7)*.00665),h*(.72-(lat-10.8)*.0208)]
+ const map=(lon,lat)=>small?[w*(.115+(lon-106.7)*.0067),h*(.695-(lat-10.8)*.012)]:[w*(.325+(lon-106.7)*.00535),h*(.72-(lat-10.8)*.0208)]
  const dot=(c,a,b,r,color)=>{c.beginPath();c.arc(a,b,r,0,twopi);c.fillStyle=color;c.fill()}
  const shine=(a,b,r,rgb,brightness)=>{
  const g=ctx.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,'rgba('+rgb+','+brightness+')');g.addColorStop(.24,'rgba('+rgb+','+brightness*.38+')');g.addColorStop(1,'rgba('+rgb+',0)');dot(ctx,a,b,r,g)}
@@ -16,7 +16,7 @@ const Harbor=(()=>{
  let lon=land[i]/10,lat=land[i+1]/10
  if(lon<60||lon>163||lat< -14||lat>65)continue
  let [a,b]=map(lon,lat),u=a/w,v=b/h
- let alpha=small?Math.min((.475-u)*10,(.86-v)*7,(v-.29)*10,u*14):Math.min((u-.19)*9,(.608-u)*10,(1-v)*3)
+ let alpha=small?Math.min((.475-u)*10,(.86-v)*7,(v-.29)*10,u*14):Math.min((u-.19)*9,(.527-u)*12,(1-v)*3)
  if(alpha<.01||b<0)continue
  c.globalAlpha=Math.min(.82,alpha)*(.64+.36*Math.cos(i*.768)**2)
  dot(c,a,b,size,lat<24?'#158fff':'#37a5ff')
@@ -51,13 +51,8 @@ const Harbor=(()=>{
  ctx.restore()
  if(!small){
  ctx.save();ctx.globalCompositeOperation='lighter'
- for(let i=1;i<87;i++){
- let f=(i*.618)%1,v=(time*.00026+i*.137)%1,xx=w*(.534+.152*f-v*.102),yy=h*(.73+f*.135+v*.185+Math.sin(i*10.7)*.035)
- ctx.globalAlpha=.65*Math.sin(v*Math.PI)
- shine(xx,yy,1.5+i%3,'40,196,255',.8)
- }
  ctx.globalAlpha=1
- for(let i=0;i<30;i++){let f=(i*.53)%1;shine(w*(.74+.25*f),h*(.114+f*.023+Math.sin(i)*.009),3+i%5,'255,175,74',.43+.42*Math.sin(time*.002+i))}
+ for(let i=0;i<30;i++){let f=(i*.53)%1;shine(w*(.752+.246*f),h*(.114+f*.023+Math.sin(i)*.009),2+i%4,'255,175,74',.43+.42*Math.sin(time*.002+i))}
  ctx.restore()
  }
  }
