@@ -10,6 +10,36 @@
 - Nếu chỉ có quyền đọc GitHub, hãy đọc thêm [mã nghiệp vụ](dist/data.js), [giao diện và sự kiện](dist/app.js) và file phụ trách chức năng cần thay đổi. Để sửa và đồng bộ cần có quyền ghi vào repo hoặc gửi pull request.
 
 <!-- AUTO:BEGIN -->
+## Bản cập nhật từ Git
+
+| Mục | Kết quả |
+|---|---|
+| Commit nguồn | `e5488f9923cb` · 2026-12-29 |
+| Thay đổi mới nhất | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
+| Phần liên quan | Thiết kế và dựng hình, Tài liệu |
+| Kiểm tra | Đạt 9/9 kiểm thử tự động |
+
+**Tệp vừa thay đổi**
+
+- `AGENTS.md`
+- `HANDOFF.md`
+- `README.md`
+- `design/README.md`
+
+### Lịch sử gần nhất
+
+| Ngày | Commit | Nội dung |
+|---|---|---|
+| 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
+| 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
+| 2026-12-29 | `f5aa18ec` | `Gom báo cáo, kế hoạch, phương án thiết kế và nguồn dựng video` |
+| 2026-12-29 | `ae49b5f9` | `Thêm Dải sáng và Tháp kính cho bảng so sánh ngân hàng` |
+| 2026-12-29 | `116a7088` | `Thêm camera 360 độ và chuyển cảnh liên tục` |
+| 2026-12-29 | `60e0d42c` | `Liên kết hợp đồng với từng cụm container` |
+| 2026-12-29 | `c9540501` | `Tích hợp mô hình Blender và bảng điều khiển Three.js` |
+| 2026-12-29 | `32ef33f4` | `Ra mắt giao diện Midnight và bản thử chuyển động` |
+
+Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
 
 ## Trạng thái sản phẩm
