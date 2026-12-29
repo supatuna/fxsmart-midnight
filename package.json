@@ -1,1 +1,16 @@
-{"name":"fxsmart-midnight","version":"1.0.0","private":true,"dependencies":{"three":"0.160.0","gsap":"3.13.0"}}
+{
+  "name": "fxsmart-midnight",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "three": "0.160.0",
+    "gsap": "3.13.0"
+  },
+  "type": "module",
+  "description": "Demo quản lý tỷ giá USD/VND cho doanh nghiệp xuất nhập khẩu",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "handoff": "node scripts/handoff.mjs"
+  }
+}

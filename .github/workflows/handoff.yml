@@ -1,0 +1,57 @@
+name: FXSmart handoff
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fxsmart-handoff-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+
+  refresh:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and refresh HANDOFF.md
+        id: handoff
+        continue-on-error: true
+        run: npm run handoff
+      - name: Commit only HANDOFF.md if it changed
+        run: |
+          if git diff --quiet -- HANDOFF.md; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- HANDOFF.md
+          git commit -m 'docs: refresh HANDOFF [skip ci]' --only -- HANDOFF.md
+          git push origin HEAD:main
+      - name: Report a failed check
+        if: steps.handoff.outcome == 'failure'
+        run: exit 1
