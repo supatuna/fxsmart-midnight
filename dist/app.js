@@ -38,7 +38,7 @@ const opt=(v,t,sel)=>`<option value="${esc(v)}" ${v==sel?'selected':''}>${esc(t)
 const sel=(name,options,cur,label,cl='')=>`<div class="select ${cl}"><select aria-label="${label}" name="${name}">${options.map(([v,t])=>opt(v,t,cur)).join('')}</select>${ic('down',15)}</div>`
 function getState(){try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch{return seed()}}
 let state=getState(),view='book',focusId='NK-001',type='all',q='',status='all',order='date',rev=false,range='7',limit=6,pno=1,timer,simBank='',simDelta=0
-const labels={book:['ledger','Sổ thanh toán'],rates:['bank','Tỷ giá'],compare:['swap','So sánh'],cash:['line','Dòng tiền']}
+const labels={book:['ledger','Sổ thanh toán'],rates:['bank','Tỷ giá'],matrix:['world','Tỷ giá chéo'],compare:['swap','Tư vấn'],cash:['line','Dòng tiền']}
 const allMonth=()=>state.rows.filter(r=>state.month==='all'||r.date.startsWith(state.month)),openRows=()=>allMonth().filter(r=>!r.paid),find=id=>state.rows.find(x=>x.id===id)
 function notify(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').classList.add('on');timer=setTimeout(()=>$('#toast').classList.remove('on'),3100)}
 function save(t){try{localStorage.setItem(KEY,JSON.stringify(state));if(t)notify(t)}catch{notify('Thay đổi chỉ được lưu trong phiên này.')} }
@@ -65,9 +65,10 @@ function monthPicker(){
 }
 function head(actions,period=false){return `<div class="pagehead"><div class="heading"><h1>${view==='rates'?'Tỷ giá ngân hàng':labels[view][1]}</h1>${period?monthPicker():''}</div><div class="actions">${actions}</div></div>`}
 function render(){
+ if($('#orbits'))import('./orbit.js').then(m=>m.clearOrbit()).catch(()=>{})
  Cinema.leave(view)
  Studio.clean();bar();document.title='FXSmart · '+labels[view][1]
- if(view==='book')book();if(view==='rates')rates();if(view==='cash')cash();if(view==='compare')compare()
+ if(view==='matrix')matrix();if(view==='book')book();if(view==='rates')rates();if(view==='cash')cash();if(view==='compare')compare()
  Studio.enter(view)
  Cinema.arrive(view)
 }
@@ -82,17 +83,18 @@ function book(){
  <div class="heroControls">${btn("lift","","cube","cam lift",'title="Tách kiện hàng · Mô phỏng USD tăng 100 đ" aria-label="Tách kiện hàng" aria-pressed="false"')}${btn("angle","Đổi góc nhìn","orbit","cam",'title="Đổi góc nhìn"')}${btn("pause","",Studio.paused?"play":"pause","motionSwitch",'aria-label="'+(Studio.paused?'Phát':'Tạm dừng')+' hiệu ứng"')}</div>
  <div class="figures" aria-live="polite"></div></section>
  </div>
- <section class="card ledger"><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><label class="search">${ic('search')}<input type="search" id="query" placeholder="${window.innerWidth<530?'Tìm trong sổ...':'Tìm đối tác, hợp đồng...'}" value="${esc(q)}" aria-label="Tìm đối tác, hợp đồng"></label>${btn('filter','Bộ lọc'+(status!=='all'?' (1)':''),'filter','btn filter '+(status!=='all'?'blue':''))}</div></div><div id="grid"></div></section>`
+ ${briefFX()}<section class="card ledger"><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><label class="search">${ic('search')}<input type="search" id="query" placeholder="${window.innerWidth<530?'Tìm trong sổ...':'Tìm đối tác, hợp đồng...'}" value="${esc(q)}" aria-label="Tìm đối tác, hợp đồng"></label>${btn('filter','Bộ lọc'+(status!=='all'?' (1)':''),'filter','btn filter '+(status!=='all'?'blue':''))}</div></div><div id="grid"></div></section>`
  grid()
  bookTotals(false)
 }
 function bookTotals(lifted){
  const rows=openRows(),panel=$('.figures')
- const total=t=>rows.filter(r=>r.type===t).reduce((a,r)=>a+(lifted?(r.qty-r.locked)*100:r.qty),0)
+ const mixed=rows.some(r=>unit(r)!=='USD')
+ const total=t=>rows.filter(r=>r.type===t).reduce((a,r)=>a+(lifted?(unit(r)==='USD'?(r.qty-r.locked)*100:0):mixed?r.budget:r.qty),0)
  panel.classList.toggle('riskMode',lifted)
  panel.innerHTML=(lifted?'<div class="riskTitle">Nếu USD tăng 100 đ</div>':'')+['out','in'].map(t=>{
  const title=lifted?(t==='out'?'Dự chi tăng':'Dự thu tăng'):(t==='out'?'Tổng phải trả':'Tổng phải thu')
- return `<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>${title}</div><div class="amount">${fmt(total(t))} <em>${lifted?'VND':'USD'}</em></div></div>`}).join('')
+ return `<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>${title}</div><div class="amount">${fmt(total(t))} <em>${lifted?'VND':mixed?'VND dự toán':'USD'}</em></div></div>`}).join('')
  document.querySelectorAll('.amount').forEach(el=>{const n=el.textContent.trim().length; if(n>12)el.style.fontSize='clamp(16px,'+Math.min(2.65,34/n)+'vw,36px)'})
 }
 function flags(){return `<span class="flags"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#fff"/><path d="M0 2H30M0 6H30M0 10H30M0 14H30M0 18H30M0 22H30M0 26H30M0 30H30" stroke="#e0374d" stroke-width="2"/><path d="M0 0h16v16H0z" fill="#244795"/><path d="M3 4h12M1 7h14M1 10h14M1 13h14" stroke="white" stroke-dasharray="1 2" stroke-width="1.3"/></svg><svg viewBox="0 0 30 30"><path fill="#e92332" d="M0 0H30V30H0z"/><path fill="#ffdf37" d="m15 6 2 6h7l-5.5 4 2.2 6.7-5.7-4.2-5.7 4.2L11.5 16 6 12h7z"/></svg></span>`}
@@ -115,15 +117,15 @@ function chart(){
  graph.onpointerleave=()=>hint.hidden=true
 }
 function filtered(){
- return allMonth().filter(r=>(type==='all'||type===r.type)&&[r.id,r.name].some(val=>val.toLowerCase().includes(q.toLowerCase().trim()))&&(status==='all'||(status==='risk'&&!r.paid&&best(r)?.diff<0)||(status==='open'&&!r.paid)||(status==='paid'&&r.paid)||(status==='locked'&&r.locked>0)||(status==='soon'&&!r.paid&&r.date<='2026-12-26'))).sort((a,b)=>(order==='date'?a.date.localeCompare(b.date):a.qty-b.qty)*(rev?-1:1))
+ return allMonth().filter(r=>(type==='all'||type===r.type)&&[r.id,r.name,r.parent||'',r.invoice||'',unit(r)].some(val=>val.toLowerCase().includes(q.toLowerCase().trim()))&&(status==='all'||(status==='risk'&&!r.paid&&best(r)?.diff<0)||(status==='open'&&!r.paid)||(status==='paid'&&r.paid)||(status==='locked'&&r.locked>0)||(status==='soon'&&!r.paid&&r.date<='2026-12-26'))).sort((a,b)=>(order==='date'?a.date.localeCompare(b.date):a.qty-b.qty)*(rev?-1:1))
 }
 function empty(t,button=''){return '<div class="empty">'+ic('ledger',30)+'<strong>'+t+'</strong>'+button+'</div>'}
 function grid(){
  $('#tabs').innerHTML=[['all','Tất cả'],['out','Phải trả'],['in','Phải thu']].map(([k,t])=>btn('tab:'+k,t+(type===k?'<span>'+allMonth().filter(r=>k==='all'||r.type===k).length+'</span>':''),'','tab '+(type===k?'active':''))).join('')
  const list=filtered(),ct=list.length,max=Math.ceil(ct/limit)||1;pno=Math.min(max,pno);let start=(pno-1)*limit
  const sort=(field,text)=>btn('sort:'+field,text+ic('sort',14),'','sort '+(order===field?'selected':''))
- $('#grid').innerHTML=ct?`<table class="book"><thead><tr><th>Đối tác / Hợp đồng</th><th>Loại</th><th>${sort('date','Hạn thanh toán')}</th><th class="num">${sort('qty','Giá trị (USD)')}</th><th class="num">Dự kiến (VND)</th><th class="num">So với dự toán</th><th></th></tr></thead><tbody>
- ${list.slice(start,start+limit).map(r=>{let b=best(r);return `<tr class="shipmentRow" data-ref="${r.id}" data-a="pick:${r.id}" title="Chọn lô hàng ${r.id}"><td><button class="pickRow" data-a="pick:${r.id}" aria-pressed="false" aria-label="Chọn ${r.id} · ${esc(r.name)} · ${Cargo.count(r)} container">${partner(r)}</button></td><td>${typeMark(r)}</td><td>${date(r.date)}</td><td class="num heavy">${fmt(r.qty)}<span class="mobile"> USD</span></td><td class="num">${b?fmt(b.net):'—'}<span class="mobile"> VND</span></td><td class="num">${difference(r,b)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Xem '+r.id+'"')}</td></tr>`}).join('')}
+ $('#grid').innerHTML=ct?`<table class="book"><thead><tr><th>Đối tác / Hợp đồng</th><th>Loại</th><th>${sort('date','Hạn thanh toán')}</th><th class="num">${sort('qty','Ngoại tệ')}</th><th class="num">Dự kiến (VND)</th><th class="num">So với dự toán</th><th></th></tr></thead><tbody>
+ ${list.slice(start,start+limit).map(r=>{let b=best(r);return `<tr class="shipmentRow" data-ref="${r.id}" data-a="pick:${r.id}" title="Chọn lô hàng ${r.id}"><td><button class="pickRow" data-a="pick:${r.id}" aria-pressed="false" aria-label="Chọn ${r.id} · ${esc(r.name)} · ${Cargo.count(r)} container">${partner(r)}</button></td><td>${typeMark(r)}</td><td>${date(r.date)}</td><td class="num heavy">${fmt(r.qty)} ${unit(r)}</td><td class="num">${b?fmt(Math.round(b.net)):'—'}<span class="mobile"> VND</span></td><td class="num">${difference(r,b)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Xem '+r.id+'"')}</td></tr>`}).join('')}
  </tbody></table><div class="foot"><span>Hiển thị ${start+1}–${Math.min(start+limit,ct)} trong ${ct} kỳ</span><div>${btn('pg:'+(pno-1),'','back','pagebtn','aria-label="Trang trước" '+(pno===1?'disabled':''))}${Array.from({length:max},(_,i)=>btn('pg:'+(i+1),i+1,'','pagebtn '+(pno===i+1?'active':''))).join('')}${btn('pg:'+(pno+1),'','next','pagebtn','aria-label="Trang sau" '+(pno===max?'disabled':''))}</div></div>`:empty('Không tìm thấy kỳ thanh toán',btn('clear','Xóa bộ lọc'))
  Cargo.highlight()
 }
@@ -157,10 +159,10 @@ function formRow(id){
  ${choose('Loại thanh toán','type',[['out','Phải trả · Nhập khẩu'],['in','Phải thu · Xuất khẩu']],r.type)}
  ${field('Hạn thanh toán','date',r.date,'date','required min="2025-01-01" max="2030-12-31"')}
  ${num('Số container','containers',id?Cargo.count(r):3,'required min="1" max="12" step="1" aria-describedby="unitGuide"')}
- ${num('Giá trị hợp đồng (USD)','qty',r.qty,'required min="1" max="100000000" placeholder="20000"')}
+ ${num('Giá trị kỳ ('+unit(r)+')','qty',r.qty,'required min=".01" step=".01" max="10000000000" placeholder="20000"')}
  ${num('Dự toán (VND)','budget',r.budget,'required min="1" max="9999999999999" placeholder="525000000"')}
- ${num('Đã chốt tỷ giá (USD)','locked',r.locked)}
- ${num('Tỷ giá đã chốt (VND/USD)','fixed',r.fixed||'','min="1" max="100000" placeholder="Nếu đã chốt"')}
+ ${num('Đã chốt ('+unit(r)+')','locked',r.locked,'required min="0" step=".01"')}
+ ${num('Tỷ giá đã chốt (VND/'+unit(r)+')','fixed',r.fixed||'','min="0.0001" step="any" max="100000" placeholder="Nếu đã chốt"')}
  ${id?field('Lý do chỉnh sửa','reason','','text','maxlength="120" placeholder="Điều chỉnh theo hợp đồng"'):''}
  </div><div id="unitGuide">${ic('cube',19)}<span>Mỗi hợp đồng hiển thị từ 1 đến 12 container trên tàu. Số container chỉ dùng để minh họa.</span></div><p class="error" role="alert"></p>${submit(id?'Lưu thay đổi':'Tạo hợp đồng',id?'open:'+id:'close')}</form>`)
 }
@@ -168,11 +170,11 @@ function openRow(id){
  const r=find(id);if(!r)return
  if(focusId!==id) {simBank='';simDelta=0}; focusId=id;const b=best(r),out=r.type==='out'
  modal('Chi tiết thanh toán',`<div class="ticketLayout">${drawDossier(r,b)}<div class="specs"><div class="spread detail">${partner(r)}${typeMark(r)}</div>
- <div class="facts">
- ${[['Hạn thanh toán',date(r.date)],['Giá trị · '+Cargo.count(r)+' container',fmt(r.qty)+' USD'],['Đã chốt tỷ giá',fmt(r.locked)+' USD'],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(b.net)+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
+ ${fxDetails(r)}<div class="facts">
+ ${[['Hạn thanh toán',date(r.date)],['Giá trị · '+Cargo.count(r)+' container',fmt(r.qty)+' '+unit(r)],['Đã chốt tỷ giá',fmt(r.locked)+' '+unit(r)],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' '+unit(r)],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(Math.round(b.net))+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
  </div>
  <div class="spread dline"><b>So với dự toán</b>${difference(r,b)}</div>
- ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid&&x.net===b.net).length>1?'Đồng hạng tốt nhất · ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+fmt(b.rate)+' VND/USD · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/USD.':'')):note('Cần thêm báo giá còn hiệu lực.')}
+ ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid&&x.net===b.net).length>1?'Đồng hạng tốt nhất · ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+moneyFX(b.rate,4)+' VND/'+unit(r)+' · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/'+unit(r)+'.':'')):note('Cần thêm báo giá còn hiệu lực.')}
  ${r.log.length?'<details><summary>Lịch sử thay đổi</summary><p>Dự toán gốc '+fmt(r.original)+' đ</p>'+r.log.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':''}
 
  <div class="submit detailbuttons">${btn('del:'+id,'','trash','iconbtn danger','aria-label="Xóa kỳ thanh toán"')}${r.paid?btn('reopen:'+id,'Mở lại kỳ','refresh'):btn('edit:'+id,'Sửa','edit')+(b?btn('paid:'+id,'Hoàn tất','ok'):'')+btn('go:'+id,'So sánh','swap','btn primary')}</div></div></div>`,true);Studio.paper(0,true)
@@ -184,12 +186,12 @@ function validity(b,fee=true){
  return '<span class="chip green">Còn hạn</span>'
 }
 function rates(){
- page.innerHTML=head(btn('scan','Quét tỷ giá','refresh','btn primary'))+`
+ page.innerHTML=head(btn('feed','Quét tỷ giá','refresh','btn primary'))+`
  <div class="twocol ratesTop"><section class="card chart" id="chart"></section><section class="card quoteInfo">${coinBlock()}</section></div>
  <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">VND/USD</span></div>
  <div class="scroll"><table class="data bankgrid"><thead><tr><th>Ngân hàng</th><th class="num">Mua vào</th><th class="num">Bán ra</th><th class="num">Chênh lệch</th><th class="num">Biến động giá bán</th></tr></thead>
  <tbody>${state.bank.map(b=>{let delta=b.sell-(b.last??b.sell-10);return `<tr><td>${bankId(b)}</td><td class="num">${fmt(b.buy)}</td><td class="num heavy">${fmt(b.sell)}</td><td class="num">${fmt(b.sell-b.buy)}</td><td class="num ${delta<0?'neg':'pos'}">${delta>0?'+':''}${delta} đ</td></tr>`}).join('')}</tbody></table></div>
- ${note('Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục So sánh.')}</section>`
+ ${note('Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục Tư vấn.')}</section>`
  chart()
 }
 function sampleTime(){return '09:'+String(15+state.scan%40).padStart(2,'0')}
@@ -207,10 +209,10 @@ function scan(){
 function quoteForm(code){
  const r=find(focusId),b=ranked(r).find(b=>b.code===code),out=r.type==='out'
  modal('Báo giá riêng',`<form data-form="quote" data-code="${b.code}"><div class="spread">${bankId(b)}<strong>${r.id}</strong></div><p class="sub">Chỉ áp dụng cho kỳ này. Báo giá riêng giữ nguyên khi quét lại bảng tỷ giá mẫu.</p>
- ${num((out?'Giá bán':'Giá mua')+' (VND/USD)','rate',b.rate,'min="1000" max="100000" required')}
- ${num('Tổng phí bên doanh nghiệp chịu (VND)','fee',b.fee??'','min="0" max="9999999999999" placeholder="Để trống nếu chưa biết"')}
+ ${num((out?'Giá bán':'Giá mua')+' (VND/'+unit(r)+')','rate',r.external&&!r.quotes[code]?'':b.rate,'min="0.0001" step="any" max="1000000" required')}
+ ${num('Tổng phí bên doanh nghiệp chịu (VND)','fee',r.external&&!r.quotes[code]?'':b.fee??'','min="0" max="9999999999999" placeholder="Để trống nếu chưa biết"')}
  ${choose('Hiệu lực tại thời điểm đối chiếu','status',[['valid','Còn hạn'],['expired','Hết hạn'],['unknown','Chưa rõ hạn']],b.status)}
- <p class="error" role="alert"></p><div class="submit">${btn('undoquote:'+code,'Dùng giá mẫu','','btn','type="button"')}<button class="btn primary">Lưu báo giá</button></div></form>`)
+ <p class="error" role="alert"></p><div class="submit">${btn('undoquote:'+code,'Bỏ giá riêng','','btn','type="button"')}<button class="btn primary">Lưu báo giá</button></div></form>`)
 }
 function compare(){
  let options=state.rows.filter(r=>!r.paid)
@@ -224,42 +226,43 @@ function compare(){
  }
  page.innerHTML=head(btn('open:'+r.id,'Chi tiết kỳ','ledger'))+
  `<section class="card panel chooseRow"><div>${sel('periodId',options.map(r=>[r.id,r.id+' · '+r.name]),r.id,'Chọn kỳ thanh toán','periodId')}${typeMark(r)}</div>
- <div class="miniFacts">${[['Đến hạn',date(r.date)],['Chưa chốt',fmt(r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ']].map(([l,a])=>'<div><small>'+l+'</small><b>'+a+'</b></div>').join('')}</div></section>
+ <div class="miniFacts">${[['Đến hạn',date(r.date)],['Chưa chốt',fmt(r.qty-r.locked)+' '+unit(r)],['Dự toán',fmt(r.budget)+' đ']].map(([l,a])=>'<div><small>'+l+'</small><b>'+a+'</b></div>').join('')}</div></section>
  ${bankViz(r,valid)}
  <section class="card panel"><div class="spread"><h2>${out?'Tổng chi sau phí':'Thực thu sau phí'}</h2><span class="sub">Đơn vị VND</span></div>
- <div class="scroll"><table class="data quotes ${out?'imports':'exports'}"><thead><tr><th>Ngân hàng</th><th class="num">${out?'Giá bán':'Giá mua'}</th><th class="num">Tổng phí</th><th class="num">${out?'Tổng chi':'Thực thu'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="${x.valid&&next&&x.net===b.net?'winner':''}" data-a="quote:${x.code}"><td>${bankId(x)}${r.quotes[x.code]?'<small>Giá riêng</small>':''}</td><td class="num">${fmt(x.rate)}</td><td class="num">${x.fee===null?'—':fmt(x.fee)}</td><td class="num heavy">${x.valid?fmt(x.net):'—'}</td><td>${x.valid&&next&&x.net===b.net?'<span class="chip pick">'+(next.net===b.net?'Đồng hạng':'Đề xuất')+'</span>':validity(x)}</td><td>${btn('quote:'+x.code,'','edit','iconbtn','aria-label="Sửa báo giá '+x.name+'"')}</td></tr>`).join('')}</tbody></table></div>
- <div class="sub slim">Báo giá mẫu cùng điều kiện chuyển khoản. Chọn một dòng để sửa giá, phí hoặc hiệu lực.</div></section>
+ <div class="scroll"><table class="data quotes ${out?'imports':'exports'}"><thead><tr><th>Ngân hàng</th><th class="num">${out?'Giá bán':'Giá mua'}</th><th class="num">Tổng phí</th><th class="num">${out?'Tổng chi':'Thực thu'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="${x.valid&&next&&x.net===b.net?'winner':''}" data-a="quote:${x.code}"><td>${bankId(x)}${r.quotes[x.code]?'<small>Giá riêng '+esc(r.quotes[x.code].source||'')+'</small>':r.external?'<small>Mẫu · loại khỏi xếp hạng</small>':''}</td><td class="num">${moneyFX(x.rate,4)}</td><td class="num">${x.fee===null?'—':fmt(x.fee)}</td><td class="num heavy">${x.valid?fmt(x.net):'—'}</td><td>${x.valid&&next&&x.net===b.net?'<span class="chip pick">'+(next.net===b.net?'Đồng hạng':'Đề xuất')+'</span>':validity(x)}</td><td>${btn('quote:'+x.code,'','edit','iconbtn','aria-label="Sửa báo giá '+x.name+'"')}</td></tr>`).join('')}</tbody></table></div>
+ <div class="sub slim">${r.external?'Chỉ xét giá riêng đã xác nhận, không xếp hạng giá mẫu':unit(r)==='USD'?'Giá mẫu':'Giá chéo mẫu qua USD'} · ${out?'Nhập khẩu dùng giá bán':'Xuất khẩu dùng giá mua chuyển khoản'} VND/${unit(r)}. Chọn một dòng để sửa giá, phí hoặc hiệu lực.</div></section>
  <div class="twocol"><section class="card panel advice"><h2>${mask('info','Giải thích đề xuất')}</h2>${next?'<div class="reason">'+why+'</div>':note('Cần ít nhất hai báo giá còn hạn và đủ phí để đưa ra đề xuất.')}${b?calcText(r,b):''}</section>
- <section class="card panel" id="sim"></section></div>`
+ <section class="card panel" id="sim"></section></div>${scenariosFX(r,b)}`
  if(!valid.some(x=>x.code===simBank))simBank=b?.code
- simulation(r,valid)
+ simulation(r,valid);trialFX()
 }
-function calcText(r,b){return `<div class="formula"><b>${b.name}</b><p>${r.locked?fmt(r.locked)+' × '+fmt(r.fixed)+' + ':''}${fmt(r.qty-r.locked)} × ${fmt(b.rate)} ${r.type==='out'?'+':'−'} ${fmt(b.fee)} = <b>${fmt(b.net)} đ</b></p>${difference(r,b)}</div>`}
+function calcText(r,b){return `<div class="formula"><b>${b.name}</b><p>${r.locked?fmt(r.locked)+' × '+fmt(r.fixed)+' + ':''}${fmt(r.qty-r.locked)} × ${moneyFX(b.rate,4)} ${r.type==='out'?'+':'−'} ${fmt(b.fee)} = <b>${fmt(Math.round(b.net))} đ</b></p>${difference(r,b)}</div>`}
 function simulation(r,valid){
  const sim=$('#sim')
  sim.innerHTML='<h2>'+mask('calc','Mô phỏng tỷ giá')+'</h2>'
  if(!valid.length){sim.innerHTML+=empty('Cần báo giá hợp lệ');return}
- sim.innerHTML+=`<div class="spread">${sel('simBank',valid.map(x=>[x.code,x.name]),simBank,'Ngân hàng mô phỏng')}${btn('zero','Đặt lại','refresh','textbtn')}</div><div class="spread"><span class="sub">Biến động (VND/USD)</span><b id="delta"></b></div>
- <input type="range" id="shift" min="-500" max="500" step="5" value="${simDelta}" aria-label="Biến động tỷ giá">
+ sim.innerHTML+=`<div class="spread">${sel('simBank',valid.map(x=>[x.code,x.name]),simBank,'Ngân hàng mô phỏng')}${btn('zero','Đặt lại','refresh','textbtn')}</div><div class="spread"><span class="sub">Biến động (VND/${unit(r)})</span><b id="delta"></b></div>
+ <input type="range" id="shift" min="${unit(r)==='JPY'?-100:-500}" max="${unit(r)==='JPY'?100:500}" step="${unit(r)==='JPY'?1:5}" value="${simDelta}" aria-label="Biến động tỷ giá">
  <div class="spread presets">${[-100,-50,50,100].map(n=>btn('shift:'+n,(n>0?'+':'')+n,'','pagebtn')).join('')}</div><div id="simTotal"></div>`
  simResult()
 }
 function simResult(){
  let r=find(focusId),b=bankCalc(r,ranked(r).find(x=>x.code===simBank),simDelta)
+ if(b.rate<=0&&simDelta!==0){simDelta=0;return simResult()}
  $('#delta').textContent=(simDelta>0?'+':'')+fmt(simDelta);$('#shift').value=simDelta
- $('#simTotal').innerHTML=`<small>Giá giả định ${fmt(b.rate)} VND/USD</small><div class="spread"><strong>${fmt(b.net)} đ</strong>${difference(r,b)}</div>${r.qty>r.locked?'<small class="threshold">Giá '+(r.type==='out'?'tối đa để không vượt dự toán ':'tối thiểu để đạt dự toán ')+fmt(Math.max(0,(r.type==='out'?Math.floor:Math.ceil)((r.budget-r.fixed*r.locked+(r.type==='out'?-1:1)*b.fee)/(r.qty-r.locked))))+' VND/USD</small>':'<small>Toàn bộ số USD đã chốt giá.</small>'}`
+ $('#simTotal').innerHTML=`<small>Giá giả định ${moneyFX(b.rate,4)} VND/${unit(r)}</small><div class="spread"><strong>${fmt(Math.round(b.net))} đ</strong>${difference(r,b)}</div>${r.qty>r.locked?'<small class="threshold">Giá '+(r.type==='out'?'tối đa để không vượt dự toán ':'tối thiểu để đạt dự toán ')+fmt(Math.max(0,(r.type==='out'?Math.floor:Math.ceil)((r.budget-r.fixed*r.locked+(r.type==='out'?-1:1)*b.fee)/(r.qty-r.locked))))+' VND/'+unit(r)+'</small>':'<small>Toàn bộ ngoại tệ đã chốt giá.</small>'}`
 }
 function cash(){
- let rows=cashList(state.rows,state.balance),issue=rows.find(x=>x.balance<0)
- page.innerHTML=head(btn('balance','Sửa số dư','edit'))+`<div class="twocol cashTop"><div class="stats"><section class="card panel"><div class="sub">Số dư USD ban đầu</div><h2 class="big">${fmt(state.balance)} USD</h2><span class="sub">Dùng cho các kỳ đang mở, mọi tháng</span></section>
- <section class="card panel"><div class="sub">${issue?'Lần thiếu USD đầu tiên':'Số dư USD cuối kỳ'}</div><h2 class="big ${issue?'neg':'pos'}">${issue?fmt(-issue.balance):fmt(rows.at(-1)?.balance??state.balance)} USD</h2><span class="sub">${issue?date(issue.date)+' · '+esc(issue.name):'Đủ số dư theo lịch mẫu'}</span></section></div>${globeBlock(rows)}</div>
- <section class="card panel"><h2>Lịch thu và trả USD</h2><p class="sub">Giả định giữ lại USD thu về, chưa mua bù phần thiếu. Phần đã chốt tỷ giá được xử lý riêng. Nếu trùng ngày, khoản trả được tính trước khoản thu.</p>
- ${rows.length?`<div class="scroll"><table class="data cashgrid"><thead><tr><th>Ngày</th><th>Đối tác / Hợp đồng</th><th class="num">Biến động (USD)</th><th class="num">Số dư (USD)</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr data-a="open:${r.id}"><td>${date(r.date)}</td><td>${partner(r)}</td><td class="num ${r.change<0?'neg':'pos'}">${r.change>0?'+':''}${fmt(r.change)}</td><td class="num heavy ${r.balance<0?'neg':''}">${fmt(r.balance)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Chi tiết '+r.id+'"')}</td></tr>`).join('')}</tbody></table></div>`:empty('Không có kỳ đang mở')}</section>`
+ let rows=cashList(state.rows.filter(r=>unit(r)===wallet),fxBalance()),issue=rows.find(x=>x.balance<0)
+ page.innerHTML=head(fxWallet()+btn('balance','Sửa số dư','edit'))+`<div class="twocol cashTop"><div class="stats"><section class="card panel"><div class="sub">Số dư ${wallet} ban đầu</div><h2 class="big">${fmt(fxBalance())} ${wallet}</h2><span class="sub">Dùng cho các kỳ đang mở, mọi tháng</span></section>
+ <section class="card panel"><div class="sub">${issue?'Lần thiếu '+wallet+' đầu tiên':'Số dư '+wallet+' cuối kỳ'}</div><h2 class="big ${issue?'neg':'pos'}">${issue?fmt(-issue.balance):fmt(rows.at(-1)?.balance??fxBalance())} ${wallet}</h2><span class="sub">${issue?date(issue.date)+' · '+esc(issue.name):'Đủ số dư theo lịch mẫu'}</span></section></div>${globeBlock(rows)}</div>
+ ${netFX(rows)}<section class="card panel"><h2>Lịch thu và trả ${wallet}</h2><p class="sub">Giả định giữ lại ${wallet} thu về, chưa mua bù phần thiếu. Phần đã chốt tỷ giá được xử lý riêng. Nếu trùng ngày, khoản trả được tính trước khoản thu.</p>
+ ${rows.length?`<div class="scroll"><table class="data cashgrid"><thead><tr><th>Ngày</th><th>Đối tác / Hợp đồng</th><th class="num">Biến động (${wallet})</th><th class="num">Số dư (${wallet})</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr data-a="open:${r.id}"><td>${date(r.date)}</td><td>${partner(r)}</td><td class="num ${r.change<0?'neg':'pos'}">${r.change>0?'+':''}${fmt(r.change)}</td><td class="num heavy ${r.balance<0?'neg':''}">${fmt(r.balance)}</td><td>${btn('open:'+r.id,'','next','iconbtn','aria-label="Chi tiết '+r.id+'"')}</td></tr>`).join('')}</tbody></table></div>`:empty('Không có kỳ đang mở')}</section>`
 }
 function resetFilter(){q='';status=type='all';order='date';rev=false;pno=1}
 function csv(){
  let rows=filtered();if(!rows.length){notify('Không có dữ liệu để xuất');return}
- let grid=[['Mã kỳ','Đối tác','Số container','Loại','Hạn','Giá trị USD','Đã chốt USD','Dự toán VND','Dự kiến VND','Ngân hàng mẫu','Trạng thái'],...rows.map(r=>[r.id,r.name,Cargo.count(r),r.type==='out'?'Phải trả':'Phải thu',date(r.date),r.qty,r.locked,r.budget,best(r)?.net??'',best(r)?.name??'',r.paid?'Hoàn tất':'Đang mở'])]
+ let grid=[['Mã kỳ','Đối tác','Số container','Loại','Hạn','Mã hợp đồng','Phương thức','Tiền tệ','Giá trị','Đã chốt','Dự toán VND','Dự kiến VND','Ngân hàng','Trạng thái'],...rows.map(r=>[r.id,r.name,Cargo.count(r),r.type==='out'?'Phải trả':'Phải thu',date(r.date),r.parent||r.id,r.method||'',unit(r),r.qty,r.locked,r.budget,best(r)?.net??'',best(r)?.name??'',r.paid?'Hoàn tất':'Đang mở'])]
  let data=grid.map(row=>row.map(a=>'"'+String(a).replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+data],{type:'text/csv;charset=utf-8;'}));a.download='FXSmart-mau-'+state.month+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
@@ -289,7 +292,9 @@ document.addEventListener('click',e=>{
  case 'clear':dlg.close();resetFilter();render();break
  case 'close':dlg.close();break
  case 'open':openRow(x);break
- case 'add':formRow();break
+ case 'add':contractFX();break
+ case 'reverseFX':pairFX(matrixTo,matrixFrom);break
+ case 'pair':pairFX(x.slice(0,3),x.slice(3));break
  case 'edit':formRow(x);break
  case 'alerts':notices();break
  case 'demo':case 'profile':modal(a==='demo'?'Về dữ liệu mẫu':'Hồ sơ minh họa',`<div class="inline"><span class="avatar">MA</span><b>Minh Anh · Kế toán XNK</b></div><p>Phiên mô phỏng ngày 23/12/2026. Các hợp đồng, tỷ giá, phí và hiệu lực là ví dụ minh họa. Không kết nối ngân hàng hoặc chuyển tiền thật.</p>${note('Thay đổi được lưu trên trình duyệt này. Chỉ dùng dữ liệu giả lập.')}<div class="submit">${btn('reset','Khôi phục dữ liệu mẫu','refresh')}</div>`);break
@@ -301,11 +306,14 @@ document.addEventListener('click',e=>{
  if(a==='delete')state.rows=state.rows.filter(z=>z.id!==x)
  else{if(a==='settle')r.closed=best(r);else delete r.closed;r.paid=a==='settle';r.log.push(r.paid?'Đã hoàn tất':'Đã mở lại kỳ')}
  dlg.close();save('Đã cập nhật sổ thanh toán');render();break
- case 'scan':scan();break
+ case 'feed':feedFX();break
+ case 'downloadFX':ingestFX();break
+ case 'useFX':applyFX(x);break
+ case 'scan':dlg.close();scan();break
  case 'quote':quoteForm(x);break
- case 'undoquote':delete find(focusId).quotes[x];dlg.close();simDelta=0;save('Đã dùng lại giá mẫu');render();break
+ case 'undoquote':delete find(focusId).quotes[x];if(!Object.keys(find(focusId).quotes).length&&find(focusId).external){find(focusId).external=false;find(focusId).quotes=find(focusId).previousQuotes||{};delete find(focusId).previousQuotes}dlg.close();simDelta=0;save('Đã dùng lại giá mẫu');render();break
  case 'shift':case 'zero':simDelta=Number(x||0);simResult();break
- case 'balance':modal('Số dư đầu kỳ','<form data-form="balance">'+num('Số dư có thể sử dụng (USD)','balance',state.balance)+submit('Lưu số dư')+'</form>');break
+ case 'balance':modal('Số dư đầu kỳ','<form data-form="balance">'+num('Số dư có thể sử dụng ('+wallet+')','balance',fxBalance(),'required min="0" step="0.01"')+submit('Lưu số dư')+'</form>');break
  case 'export':csv();break
  }
 })
@@ -313,6 +321,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg){const rect=dlg.getBoundingCl
 document.addEventListener('input',e=>{if(e.target.id==='query'){q=e.target.value;pno=1;grid()}if(e.target.id==='shift'){simDelta=+e.target.value;simResult()}})
 document.addEventListener('change',e=>{
  let {name,value}=e.target
+ if(name==='feedPeriod')feedTable()
  if(name==='month'){state.month=value;resetFilter();save();render()}
  if(name==='range'){range=value;chart()}
  if(name==='periodId'){focusId=value;simBank='';simDelta=0;render()}
@@ -322,16 +331,18 @@ dlg.addEventListener('submit',e=>{
  e.preventDefault()
  const form=e.target,kind=form.dataset.form,f=Object.fromEntries(new FormData(form)),err=t=>dlg.querySelector('.error').textContent=t
  let msg=''
+ if(kind==='contractFX')return createFX()
  if(kind==='row'){
  if(!f.name.trim())return err('Hãy điền tên đối tác.')
  if(!Number.isInteger(+f.containers)||+f.containers<1||+f.containers>12)return err('Số container phải là số nguyên từ 1 đến 12.')
- if(+f.locked>+f.qty)return err('Số USD đã chốt không thể vượt giá trị kỳ.')
+ if(+f.locked>+f.qty)return err('Số ngoại tệ đã chốt không thể vượt giá trị kỳ.')
  if(+f.locked&&!+f.fixed)return err('Nhập tỷ giá đã chốt.')
  const old=find(form.dataset.id),id=old?.id||(f.type==='out'?'NK-':'XK-')+String(state.seq++).padStart(3,'0'),row={id,containers:+f.containers,name:f.name.trim(),type:f.type,date:f.date,qty:+f.qty,budget:+f.budget,locked:+f.locked,fixed:+f.locked?+f.fixed:0}
  const before=old?Cargo.count(old):0
  if(old){
  const changed=['date','qty','type','locked'].some(k=>row[k]!==old[k])
- if(changed)old.quotes={}
+ if(old.parent&&old.qty!==row.qty)old.part=old.part.split(' · ')[0]+' · Đã sửa số tiền'
+ if(changed){old.quotes={};old.external=false;delete old.previousQuotes}
  old.log.unshift(new Date().toLocaleString('vi-VN')+' · '+(f.reason.trim()||'Cập nhật kỳ')+' · Dự toán trước sửa '+fmt(old.budget)+' đ'+(changed?' · Đặt lại báo giá theo kỳ mới':''))
  Object.assign(old,row)
  }else state.rows.unshift({...row,logo:(state.seq-1)%8,original:row.budget,paid:false,quotes:{},log:[]})
@@ -340,9 +351,13 @@ dlg.addEventListener('submit',e=>{
  if(kind==='quote'){
  const r=find(focusId),code=form.dataset.code,fee=f.fee===''?null:+f.fee
  const quote={[r.type==='out'?'sell':'buy']:+f.rate,[r.type]:fee,status:f.status}
+ if(form.dataset.source){
+ if(!r.external){r.previousQuotes=r.quotes;r.quotes={}}
+ r.external=true;quote.source=form.dataset.source;view='compare'
+ }
  r.quotes[code]=quote;r.log.unshift(new Date().toLocaleString('vi-VN')+' · '+code+' · Giá '+fmt(f.rate)+' · Phí '+(fee===null?'chưa biết':fmt(fee)+' đ'));simBank='';simDelta=0;msg='Đã cập nhật báo giá riêng'
  }
- if(kind==='balance'){state.balance=+f.balance;msg='Đã cập nhật số dư'}
+ if(kind==='balance'){if(wallet==='USD')state.balance=+f.balance;else (state.balances??={})[wallet]=+f.balance;msg='Đã cập nhật số dư'}
  if(kind==='filter'){status=f.status;order=f.sort.replace('R','');rev=f.sort.endsWith('R');pno=1}
  dlg.close();save(msg);render()
 })

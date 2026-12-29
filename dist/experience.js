@@ -10,7 +10,7 @@ function toggleTour(){
  if(!first){notify('Hãy tạo một kỳ thanh toán để trình diễn.');return}
  focusId=first.id;simBank='';simDelta=0;tourOn=true
  const show=k=>{dlg.close();view=k;render();window.scrollTo({top:0,behavior:'instant'})}
- const sequence=[[0,()=>show('book')],[1050,()=>Cargo.select(first.id,null,true)],[2380,()=>Studio.angle()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[8750,()=>{show('compare');Studio.setView('flow')}],[10650,()=>Studio.bars()],[12100,()=>Studio.bars()],[13400,()=>Studio.setView('towers')],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
+ const sequence=[[0,()=>show('book')],[1050,()=>Cargo.select(first.id,null,true)],[2380,()=>Studio.angle()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[7150,()=>show('matrix')],[10250,()=>{show('compare');Studio.setView('flow')}],[11750,()=>Studio.bars()],[12700,()=>Studio.bars()],[13400,()=>Studio.setView('towers')],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
  tourQueue=sequence.map(([ms,f])=>setTimeout(f,ms))
 }
 document.addEventListener('pointerdown',e=>{if(tourOn&&!e.target.closest('[data-a="tour"]'))stopTour()},true)
@@ -25,7 +25,7 @@ function globeBlock(rows){
  return `<section class="card globeBox"><div class="routeInfo"><div class="sub">Tuyến thanh toán minh họa</div><h2 id="cities">Dòng tiền quốc tế</h2><div id="volume"></div>${rows.length?sel('port',rows.map(r=>[r.id,r.id+' · '+r.name]),focusId,'Chọn luồng thanh toán'):''}<button data-a="earth" class="textbtn">${ic('world')}Đổi tuyến</button></div><canvas id="globe" aria-label="Kéo để xoay địa cầu" tabindex="0"></canvas></section>`
 }
 function drawDossier(r,b){
- const cards=[['Hợp đồng',r.id,esc(r.name),date(r.date)],['Hóa đơn','INV-'+r.id,esc(r.name),fmt(r.qty)+' USD'],['Báo giá',b?.name||'Chưa có',b?fmt(b.rate)+' VND/USD':'Chờ cập nhật',b?fmt(b.net)+' đ':'—']]
+ const cards=[['Hợp đồng',r.id,esc(r.name),date(r.date)],['Hóa đơn','INV-'+r.id,esc(r.name),fmt(r.qty)+' '+unit(r)],['Báo giá',b?.name||'Chưa có',b?fmt(b.rate)+' VND/'+unit(r):'Chờ cập nhật',b?fmt(b.net)+' đ':'—']]
  return `<div class="portfolio"><div class="paperStack">${cards.map(([title,ref,company,total],i)=>`<button class="paper" data-a="paper:${(i+1)%3}" aria-label="Mở chứng từ tiếp theo"><img src="icon.svg" alt=""><span>${title}</span><b>${ref}</b><small>${company}</small><i></i><i></i><i></i><strong>${total}</strong></button>`).join('')}</div>
  <div class="paperTabs">${cards.map(([t],i)=>btn('paper:'+i,t,'','docTab')).join('')}</div><small>Chứng từ minh họa</small></div>`
 }
@@ -149,7 +149,7 @@ const Studio=(()=>{
  if(opt){if(!value)lane=(lane+1)%opt.options.length;else lane=Math.max(0,opt.selectedIndex);opt.selectedIndex=lane}
  const r=route(),city=r.row?(places[r.row.name]?.[0]||'Tokyo'):''
  $('#cities').textContent=r.row?(r.from?'TP.HCM → '+city:city+' → TP.HCM'):'Không có kỳ đang mở'
- $('#volume').textContent=r.row?(r.from?'Trả ':'Thu ')+fmt(r.row.qty)+' USD':''
+ $('#volume').textContent=r.row?(r.from?'Trả ':'Thu ')+fmt(r.row.qty)+' '+unit(r.row):''
  $('[data-a=earth]').hidden=!opt
  scene?.setRoute(r)
  }

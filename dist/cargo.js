@@ -58,10 +58,10 @@ const Cargo=(()=>{
  function info(r,job){
   const pane=$('.figures'),out=r.type==='out',delta=(r.qty-r.locked)*100
   const scenario=r.paid?'Đã hoàn tất thanh toán':!delta?'Đã chốt toàn bộ tỷ giá':
-   'Nếu USD tăng 100 đ, '+(out?'chi':'thu')+' thêm <b>'+fmt(delta)+' đ</b>'
+   'Nếu '+unit(r)+' tăng 100 đ, '+(out?'chi':'thu')+' thêm <b>'+fmt(delta)+' đ</b>'
   pane.classList.remove('riskMode')
   pane.innerHTML='<div class="shipment"><div class="shipmentTop">'+typeMark(r)+'<span>'+esc(r.id)+'</span></div>'+
-   '<h2 title="'+esc(r.name)+'">'+esc(r.name)+'</h2><div class="shipSum">'+fmt(r.qty)+' <em>USD</em></div>'+
+   '<h2 title="'+esc(r.name)+'">'+esc(r.name)+'</h2><div class="shipSum">'+fmt(r.qty)+' <em>'+unit(r)+'</em></div>'+
    '<div class="shipDelta">'+scenario+'</div><div class="shipActions">'+btn('open:'+r.id,'Chi tiết','sheet','shipBtn')+btn('overview','Tổng quan','back','shipBtn subtle')+'</div></div>'
   tag.innerHTML=ic('cube',15)+'<b>'+esc(r.id)+'</b><span>'+count(r)+' container</span>'
   tag.dataset.a='open:'+r.id;tag.setAttribute('aria-label','Chi tiết '+r.id+' · '+count(r)+' container')

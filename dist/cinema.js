@@ -1,7 +1,7 @@
 // Keep navigation and all live controls in the DOM during the camera move.
 // Only the outgoing frame is a snapshot. Interrupting it disposes it immediately.
 const Cinema=(()=>{
- const order=['book','rates','compare','cash']
+ const order=['book','rates','matrix','compare','cash']
  let previous='',oldNav,ghost,dir=1,active=[],depart=false
  const track=(el,frames,duration,delay=0,easing='cubic-bezier(.18,.82,.2,1)')=>{
   if(!el)return

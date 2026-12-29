@@ -1,0 +1,42 @@
+.fxHero{display:grid;grid-template-columns:1.08fr 1fr;background:radial-gradient(ellipse at 23% 50%,#153b62,transparent 54%),linear-gradient(120deg,#06162a,#101839);margin-bottom:20px;overflow:hidden}
+.fxGraph{position:relative;min-height:240px;background:radial-gradient(#539abb40 .8px,transparent 1px) 0 0/19px 19px}
+#orbits,#orbitLabels{position:absolute;inset:0;width:100%;height:100%}
+#orbitLabels b{position:absolute;transform:translate(-50%,-50%);font-size:clamp(.83rem,1.2vw,1.2rem);color:white;text-shadow:0 1px 6px #031321;background:#09234899;padding:8px;border-radius:16px}
+.fxCalc{padding:28px;min-width:0}
+.fxOver{letter-spacing:.18em;color:#63eee1;font-size:.72rem;font-weight:700}
+#fxPair h2{font-size:2rem;margin:12px 0}
+.fxNums,.fxLine{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.fxNums{color:#b0c4dc;font-size:.84rem;flex-wrap:wrap}
+.fxNums b{display:block;color:white;font-size:1.04rem;padding-top:6px}
+.fxLine{margin:20px 0 14px;align-items:end;gap:7px}
+.fxLine .field{flex:1;min-width:0}
+.fxLine input,.fxLine select{width:100%;min-width:0}
+.fxLine .select{width:86px}
+#fxResult strong,#fxPlan strong{color:#63eee1;font-size:1.3rem;display:block;margin-bottom:6px}
+.fxMatrix{width:100%;border-spacing:3px;text-align:right;font-variant-numeric:tabular-nums}
+.fxMatrix th{padding:12px;color:#a7c4e2;font-size:.82rem;position:sticky;left:0;background:#0a1830}
+.fxMatrix td{text-align:center;color:#658bb1}
+.fxMatrix button{width:100%;padding:13px 9px;background:#112542;border-radius:7px;color:#dce9ff;font-size:.87rem;text-align:right}
+.fxMatrix button:hover,.fxMatrix button.current{background:#62eddf;color:#061c35}
+#fxPlan,.fxHistory{padding:14px;background:#10233d;border-radius:12px;line-height:1.6;margin-top:14px;font-size:.9rem}
+.fxHistory .btn{font-size:.8rem;margin:4px 0}
+.fxPeriod:not([hidden]){display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px}
+[data-form=contractFX] [hidden]{display:none!important}
+[data-form=contractFX] .field{width:100%;min-width:0}
+#fxTerms{margin:12px 0}
+@media(max-width:1150px){.bar nav{gap:11px}.bar .navlink{font-size:.84rem;gap:4px}}
+@media(max-width:800px){.fxHero{grid-template-columns:1fr}.fxGraph{min-height:190px}.fxCalc{padding:18px}.bar nav{display:flex;justify-content:space-between;gap:6px}.bar .navlink{font-size:clamp(.66rem,2.65vw,.84rem);white-space:nowrap;padding:0}.bar .navlink svg{display:none}.fxLine .select{width:72px}.fxLine select{font-size:.8rem;padding-left:7px}.fxLine{gap:3px}.fxNums b{font-size:.82rem}}
+.fxTrial{margin-top:18px}
+.fxTrial .fields,#directFX .fields{margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.fxTrial .data{min-width:600px}
+#directFX details{margin:0 0 20px}
+#directFX summary{cursor:pointer;color:#9feaff;font-weight:700}
+#routeFX{color:#6af6dd}
+.fxHistory{flex-wrap:wrap}
+@media(max-width:600px){#dialog .spread:has([data-a=downloadFX]){flex-wrap:wrap}.fxMatrix th{padding:8px 4px}}
+.fxBrief{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:.85rem;color:#a7bbd7;margin:10px 0 16px}
+.fxBrief .textbtn:last-child{margin-left:auto}
+.fxCover{margin-bottom:18px}.fxCover b{color:#64efda}
+@media(max-width:680px){.fxBrief{gap:6px 12px}.fxBrief .textbtn:last-child{margin-left:0}.fxCover .spread{flex-wrap:wrap}}
+.fxGraph:has(canvas:not([data-active])) #orbitLabels:before{content:'';position:absolute;inset:32% 17% 42%;background:#64deff;clip-path:polygon(0 98%,50% 0,100% 98%,100% 100%,50% 2%,0 100%)}
+.fxGraph:has(canvas:not([data-active])) #orbitLabels:has(b:nth-child(2):last-child):before{clip-path:inset(98% 0 0)}

@@ -1,6 +1,6 @@
 # FXSmart Midnight
 
-Ứng dụng demo quản lý tỷ giá USD/VND cho doanh nghiệp xuất nhập khẩu, thuộc dự án môn Thanh toán quốc tế. Với mỗi kỳ thanh toán, người dùng có thể tìm ngân hàng có tổng chi thấp nhất hoặc thực thu cao nhất, rồi xem tác động của biến động tỷ giá lên ngân sách.
+Ứng dụng demo quản lý tỷ giá đa tiền tệ cho doanh nghiệp xuất nhập khẩu, thuộc dự án môn Thanh toán quốc tế. Với mỗi kỳ thanh toán, người dùng có thể tìm ngân hàng có tổng chi thấp nhất hoặc thực thu cao nhất, rồi xem tác động của biến động tỷ giá lên ngân sách.
 
 **Tiếp tục phát triển dự án** — Đọc [HANDOFF.md](HANDOFF.md) để nắm trạng thái hiện tại, sau đó xem [AGENTS.md](AGENTS.md) để biết cách chạy, kiểm tra và cập nhật bàn giao. Nếu chỉ có một đường dẫn để đưa cho AI, hãy dùng đường dẫn tới file HANDOFF.md trên nhánh main.
 
@@ -18,12 +18,26 @@ Mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Có thể dùng `python -
 
 1. **Sổ thanh toán** — Chọn NK-001. Chín container màu xanh ngọc sẽ nhô lên. Kéo ngang để đổi góc máy hoặc bấm vào một cụm hàng khác.
 2. **Tỷ giá** — Quét bảng mẫu hoặc lật đồng xu để đổi chiều USD/VND.
-3. **So sánh** — Chọn kỳ thanh toán, thử Dải sáng và Tháp kính. Bật hoặc tắt Tính cả phí để xem thứ hạng thay đổi. Chọn ngân hàng để đọc chênh lệch cụ thể.
-4. **Dòng tiền** — Chọn tuyến trên địa cầu và xem kỳ nào khiến số dư USD xuống dưới 0.
+3. **Tỷ giá chéo** — Chọn AUD/JPY để xem giá mua, giá bán và chênh lệch qua USD. Thử đảo chiều hoặc nhập báo giá trực tiếp để đối chiếu sau phí.
+4. **Tư vấn** — Chọn kỳ thanh toán, thử Dải sáng và Tháp kính. Bật hoặc tắt Tính cả phí để xem thứ hạng thay đổi. Chọn ngân hàng để đọc chênh lệch cụ thể.
+5. **Dòng tiền** — Chọn tuyến trên địa cầu và xem kỳ nào khiến số dư USD xuống dưới 0.
 
 Nút phát trên thanh điều hướng chạy bài trình diễn tự động khoảng 28 giây. Có thể tương tác để dừng bài trình diễn.
 
-**Dữ liệu minh họa.** Web dùng báo giá và hợp đồng mẫu. Chức năng quét thay đổi dữ liệu mô phỏng. Dữ liệu chỉnh sửa nằm trong localStorage của từng trình duyệt, theo từng địa chỉ web. Không nhập thông tin tài khoản, chứng từ hoặc dữ liệu khách hàng thật vào bản demo.
+**Dữ liệu minh họa.** Web dùng báo giá và hợp đồng mẫu. Quét 4 ngân hàng mẫu chỉ thay đổi dữ liệu mô phỏng. Dữ liệu nhập được xét riêng theo kỳ. Dữ liệu chỉnh sửa nằm trong localStorage của từng trình duyệt, theo từng địa chỉ web. Không nhập thông tin tài khoản, chứng từ hoặc dữ liệu khách hàng thật vào bản demo.
+
+## Hợp đồng nhiều kỳ và bảng giá
+
+Chọn **Thêm hợp đồng**, nhập đối tác, chọn phương thức thanh toán và giữ ví dụ 10.000 GBP. Khi thanh toán bằng USD ở 1,70, giá trị là 17.000 USD. Bật **Đảm bảo ngoại hối** để tái hiện bài tập Chương 1 với giá lúc ký 1,65 và lúc quy đổi 1,70. Tổng là 9.705,88 GBP, chia 30% và 70% thành hai kỳ cùng mã hợp đồng. Mở chi tiết một kỳ để chuyển đến kỳ còn lại. Mỗi đợt có thể sửa độc lập, công thức lúc lập được giữ làm lịch sử.
+
+Trong **Tỷ giá → Quét tỷ giá**, có thể thử lấy XML Vietcombank hoặc nhập XML, CSV dưới 1 MB. Truy cập trực tiếp phụ thuộc kết nối và chính sách trình duyệt. Khi chạy bằng Node, máy chủ có đường dẫn cố định `/vcb.xml`. CSV không có tiêu đề, mỗi dòng gồm mã ngân hàng, ngoại tệ, giá mua chuyển khoản, giá bán và mốc báo giá. Dùng dấu chấm thập phân. Hai dòng sau là ví dụ giả định.
+
+```csv
+VCB,USD,25900,26150,2026-12-23 09:00
+BIDV,USD,25920,26180,2026-12-23 09:00
+```
+
+Chọn kỳ, nhập phí và xác nhận hiệu lực cho từng ngân hàng. Khi dùng dữ liệu nhập, giá mẫu bị loại khỏi xếp hạng của kỳ này. Mở lại bảng quét để thêm ngân hàng thứ hai. Ma trận dùng dữ liệu học tập cố định và USD/VND mẫu. Kịch bản kỳ hạn chỉ mô phỏng, không tạo giao dịch.
 
 ## Kiểm thử và bàn giao
 

@@ -11,6 +11,14 @@ const server=http.createServer(async(req,res)=>{
  if (!['HEAD','GET'].includes(req.method)){res.writeHead(405);res.end();return}
  try{
   const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+  if(path==='/vcb.xml'){
+   const response=await fetch('https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx',{signal:AbortSignal.timeout(7000),redirect:'error'})
+   if(!response.ok)throw Error()
+   const xml=await response.text()
+   if(!xml.includes('<ExrateList')||xml.length>1000000)throw Error()
+   res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+   res.end(xml);return
+  }
   const file=await realpath(resolve(root,'.'+(path==='/'?'/index.html':path)))
   if(!file.startsWith(root+sep)||!mime[extname(file)])throw Error()
   const data=await readFile(file)
