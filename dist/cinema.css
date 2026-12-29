@@ -1,0 +1,33 @@
+@media(min-width:1051px){.summary{--ht:clamp(326px,27vw,418px)}}
+.harbor #panorama{opacity:0}
+.harbor.live #panorama,.harbor.live #model{opacity:1;transition:none}
+.harbor.live #baseBoat,.harbor.live .skyline{visibility:hidden}
+@media(min-width:621px){
+ .ocean .harbor{mask-image:linear-gradient(90deg,transparent,#000a 15%,black 27%)}
+ .ocean .harbor:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#010c23a6,transparent 16%),linear-gradient(90deg,#03142d66,transparent 26%)}
+}
+.previousShot{position:fixed;z-index:7;overflow:hidden;margin:0;pointer-events:none!important;contain:paint}
+.previousShot *{pointer-events:none!important}
+.previousShot [data-was=routeMap]{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.previousShot [data-was=orbit],.previousShot .pinLayer{visibility:hidden}
+.previousShot [data-was=baseBoat],.previousShot .live [data-was=coinBack]{display:none}
+.previousShot [data-was=globe]{width:55%;max-height:240px}
+.lensPass{position:absolute;z-index:4;pointer-events:none;opacity:0;left:32%;top:-35%;width:36%;height:174%;mix-blend-mode:screen;background:linear-gradient(90deg,transparent,#48caff07 32%,#77dfff34 57%,#5ccbff0f 58%,transparent)}
+.quoteInfo .lensPass{filter:hue-rotate(193deg)}
+.navlink.active.glide:after{transform-origin:0 50%;animation:track .6s cubic-bezier(.2,.75,.15,1)}
+@keyframes track{from{transform:translateX(var(--shift)) scaleX(var(--stretch))}to{transform:none}}
+.globeBox:before,.bankHero:before,.quoteInfo:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.globeBox:before{inset:0;background-image:radial-gradient(1px 1px at 88% 14%,#9aefffde,transparent),radial-gradient(1px 1px at 13% 72%,#83aaffaf,transparent),radial-gradient(1.4px 1.4px at 71% 64%,#58e1ff87,transparent);background-size:68px 59px,89px 92px,123px 85px;mask-image:linear-gradient(90deg,transparent 20%,black)}
+.bankHero:before{height:170%;width:100%;right:-17%;top:-19%;transform:perspective(340px) rotateX(68deg);background-image:linear-gradient(#92a2ff3b 1px,transparent 1px),linear-gradient(90deg,#92a2ff3b 1px,transparent 1px);background-size:50px 32px;mask-image:radial-gradient(ellipse at center,#0009,transparent 60%)}
+.quoteInfo:after{width:54%;aspect-ratio:1;border-radius:50%;top:50%;left:77%;transform:translate(-50%,-50%);background:repeating-radial-gradient(closest-side,#f7c27a38,transparent 1px,transparent 12%);mask-image:radial-gradient(closest-side,black,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ .globeBox:before{animation:starDrift 28s linear infinite}
+ .bankHero:before{animation:gridDrift 6s linear infinite}
+}
+@keyframes starDrift{to{background-position:68px 0,89px 0,123px 0}}
+@keyframes gridDrift{to{background-position:0 32px}}
+
+@media(prefers-reduced-motion:no-preference){
+ .coinCanvas:not(.live) #coinBack{animation:floatCoin 7s ease-in-out infinite}
+}
+@keyframes floatCoin{0%,100%{translate:0 -1.2%;rotate:-2deg}50%{translate:0 1.4%;rotate:2deg}}

@@ -157,18 +157,27 @@ const Cargo=(()=>{
  }
  function drawFrame(project,live){
   if(!ctx||!w||!h)return
-  ctx.clearRect(0,0,w,h);hitList=[]
+  if(!live||!gpu||hitList.length)ctx.clearRect(0,0,w,h)
+  hitList=[]
+  let anchor
+  if(live){
+   if(!selected||tag.hidden)return
+   let height=-Infinity,slot
+   for(const u of units)if(u.id===selected){height=Math.max(height,u.y+u.dy+.215);slot=u.x}
+   if(slot!==undefined)anchor=project(slot,height,0)
+  }else{
   const parts=units.map(u=>{
    const c=[]
    for(const dy of [-.215,.215])for(const [dx,dz] of [[-.497,.355],[.497,.355],[.497,-.355],[-.497,-.355]])c.push(project(u.x+dx,u.y+dy+u.dy,u.z+dz))
    return {u,c,depth:c[0][2]+c[6][2]}
   }).sort((a,b)=>b.depth-a.depth)
-  let top=Infinity,anchor
+  let top=Infinity
   for(const {u,c} of parts){
    if(!live)box(u,c)
    const xx=c.map(p=>p[0]),yy=c.map(p=>p[1])
    hitList.push({id:u.id,x:Math.min(...xx),y:Math.min(...yy),r:Math.max(...xx),b:Math.max(...yy)})
    if(u.id===selected&&Math.min(...yy)<top){top=Math.min(...yy);anchor=project(u.x,u.y+u.dy+.215,u.z)}
+  }
   }
   if(!anchor||tag.hidden)return
   const [x,y]=anchor,tw=tag.offsetWidth,th=tag.offsetHeight
@@ -177,7 +186,9 @@ const Cargo=(()=>{
   tag.style.transform='translate3d('+left+'px,'+ty+'px,0)'
   pin.style.transform='translate3d('+x+'px,'+(ty+th-1)+'px,0)'
   pin.style.height=Math.max(0,y-ty-th+1)+'px'
-  pin.style.opacity=tag.style.opacity=String(Math.min(1,Math.max(0,(y-th-8)/12)))
+  const alpha=Math.min(1,Math.max(0,(y-7)/15))
+  pin.style.opacity=tag.style.opacity=String(alpha)
+  tag.style.pointerEvents=alpha<.6?'none':'auto'
  }
  return {mount,unmount,count,get units(){return units},get selected(){return selected},get expanded(){return expanded},
   get gpu(){return gpu},live(on){gpu=on;if(!on)draw()},pose(a){angles=a;draw()},drawFrame,

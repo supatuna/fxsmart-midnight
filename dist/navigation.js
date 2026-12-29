@@ -5,8 +5,8 @@ const start=point(106.7,10.8),points=[]
 export function navigation(canvas,opts){
  const c=canvas.getContext('2d'),controller=new T.Group()
  if(!points.length)for(let i=0;i<land.length;i+=2)points.push(point(land[i]/10,land[i+1]/10))
- let W,H,R,a=0,frame=0,drag=null,dest=opts.city,route,last=0
- const angles={lng:44,lat:5},reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let W,H,R,frame=0,drag=null,dest=opts.city,route,last=0,clock=0,drift=0
+ const angles={lng:-5,lat:-16},reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  function size(){W=canvas.clientWidth;H=canvas.clientHeight;R=Math.min(.386*H,.353*W);let k=Math.min(devicePixelRatio||1,2);canvas.width=W*k;canvas.height=H*k;c.setTransform(k,0,0,k,0,0);draw(0)}
  const dot=(x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
  function setRoute(next){
@@ -17,11 +17,11 @@ export function navigation(canvas,opts){
  v.y+=.16*sine;return v})
  route=new T.CatmullRomCurve3(path)
  const target=(lon+106.7)*.5
- gsap.to(angles,{lng:target+360*Math.round((angles.lng-target)/360),lat:(10.8+lat)*.5,duration:reduce?0:1.4,ease:'power3.inOut',overwrite:true,onUpdate:()=>draw(0)})
+ gsap.to(angles,{lng:target+360*Math.round((angles.lng-target)/360),lat:(10.8+lat)*.5,duration:reduce?0:1.4,ease:'power3.inOut',overwrite:true,onUpdate:()=>{if(reduce)draw(0)}})
  }
  function draw(t){
  if(!W||!H||R<1||!route)return
- const b=(!drag&&!reduce)?Math.sin(t*.00034)*4:0
+ const b=drift
  controller.rotation.set(angles.lat*d,-(angles.lng+b)*d,0,'XYZ');controller.updateMatrix()
  const m=controller.matrix.elements
  function xy(v){return v.clone().applyMatrix4(controller.matrix)}
@@ -56,9 +56,16 @@ export function navigation(canvas,opts){
  }
  c.restore()
  }
- function loop(t){if(!reduce&&t-last>30){last=t;draw(t)}frame=requestAnimationFrame(loop)}
+ function loop(t){
+ if(!reduce&&!document.hidden&&t-last>15){
+  const dt=last?Math.min(70,t-last):0;clock+=dt;last=t
+  if(!drag)drift+=(Math.sin(clock*.00034)*4-drift)*(1-Math.exp(-dt*.003))
+  draw(clock)
+ }
+ frame=requestAnimationFrame(loop)
+ }
  canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,angles.lng,angles.lat];gsap.killTweensOf(angles);canvas.setPointerCapture(e.pointerId)}
- canvas.onpointermove=e=>{if(!drag)return;angles.lng=drag[2]-(e.clientX-drag[0])*.5;angles.lat=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.5,-85,85);draw(0)}
+ canvas.onpointermove=e=>{if(!drag)return;angles.lng=drag[2]-(e.clientX-drag[0])*.5;angles.lat=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.5,-85,85);draw(clock)}
  canvas.onpointercancel=canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<4)Studio.nextCity();drag=null}
  canvas.onkeydown=e=>{if(e.key==='Enter')Studio.nextCity();else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){angles.lng+=e.key==='ArrowLeft'?-10:10;draw(0)}}
  const ro=new ResizeObserver(size);ro.observe(canvas);setRoute(dest);size();frame=requestAnimationFrame(loop)

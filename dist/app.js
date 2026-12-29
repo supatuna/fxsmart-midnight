@@ -65,16 +65,17 @@ function monthPicker(){
 }
 function head(actions,period=false){return `<div class="pagehead"><div class="heading"><h1>${view==='rates'?'Tỷ giá ngân hàng':labels[view][1]}</h1>${period?monthPicker():''}</div><div class="actions">${actions}</div></div>`}
 function render(){
+ Cinema.leave(view)
  Studio.clean();bar();document.title='FXSmart · '+labels[view][1]
  if(view==='book')book();if(view==='rates')rates();if(view==='cash')cash();if(view==='compare')compare()
  Studio.enter(view)
- if(!reducedMotion)gsap.fromTo('#page>.card,#page>.twocol,.summary,.pagehead',{opacity:.15,y:13,scale:.994},{opacity:1,y:0,scale:1,clearProps:'opacity,transform',duration:.46,stagger:.041,ease:'power3.out'})
+ Cinema.arrive(view)
 }
 function book(){
 
  page.innerHTML=head(btn('export','Xuất CSV','download','btn','aria-label="Xuất CSV"')+btn('add','Thêm hợp đồng','plus','btn primary'),true)+`
  <div class="summary"><section class="ocean" aria-label="Hợp đồng trên tàu">
- <div class="harbor" id="harbor"><img id="baseBoat" src="assets/deck27.webp" alt=""><canvas class="stage3" id="model" aria-hidden="true"></canvas><div class="skyline"></div><canvas id="crates" aria-hidden="true"></canvas></div><canvas id="routeMap" aria-hidden="true"></canvas>
+ <div class="harbor" id="harbor"><img id="baseBoat" src="assets/deck27.webp" alt=""><canvas id="panorama" aria-hidden="true"></canvas><canvas class="stage3" id="model" aria-hidden="true"></canvas><div class="skyline"></div><canvas id="crates" aria-hidden="true"></canvas></div><canvas id="routeMap" aria-hidden="true"></canvas>
  <button type="button" id="orbit" aria-label="Đổi góc nhìn tàu hàng" title="Kéo ngang để xoay tàu"></button>
  <div class="manifest" id="manifest"></div>
  <div class="pinLayer"><div id="callout" hidden></div><button id="cargoTag" hidden></button></div>
@@ -280,7 +281,7 @@ document.addEventListener('click',e=>{
  case 'fees':Studio.bars();break
  case 'earth':Studio.nextCity();break
  case 'paper':Studio.paper(Number(x));break
- case 'nav':case 'go':dlg.close();view=a==='go'?'compare':x;if(a==='go')focusId=x;simDelta=0;simBank='';render();window.scrollTo(0,0);break
+ case 'nav':case 'go':dlg.close();if(a==='nav'&&x===view){window.scrollTo(0,0);break}view=a==='go'?'compare':x;if(a==='go')focusId=x;simDelta=0;simBank='';render();window.scrollTo(0,0);break
  case 'tab':type=x;pno=1;grid();if(!reducedMotion)gsap.from('.book tbody tr',{x:type==='out'?12:-12,opacity:.3,duration:.26,stagger:.025,clearProps:'opacity,transform'});break
  case 'pg':pno=Number(x);grid();break
  case 'sort':rev=order===x?!rev:false;order=x;pno=1;grid();break

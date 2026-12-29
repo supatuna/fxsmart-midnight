@@ -63,36 +63,42 @@ const Studio=(()=>{
  const result=await engine.attach(name,el,{paused:paused||reducedMotion,city:route(),active:()=>seq===run})
  if(seq!==run){result?.dispose();return}
  scene=result;if(!scene)return
- if(name==='book'){scene.pose(az,true);scene.pause(paused);Cargo.live(true);scene.repaint()}
+ if(name==='book'){scene.pause(paused);Cargo.live(true);scene.repaint()}
  if(name==='rates')scene.pose(front?0:1,true)
  if(name!=='cash')document.getElementById('model').parentElement.classList.add('live')
  }).catch(e=>console.warn('Đã chuyển sang ảnh dựng từ Blender.',e))
  }
  function initDrag(){
  const orbit=$('#orbit');let drag
- orbit.onpointerdown=e=>{drag={x:e.clientX,a:az,moved:false};orbit.setPointerCapture(e.pointerId)}
+ const hit=e=>scene?.pick&&Cargo.gpu?scene.pick(e.clientX,e.clientY):Cargo.hit(e.clientX,e.clientY)
+ orbit.onpointerdown=e=>{
+  if(drag||e.button!==0)return
+  drag={x:e.clientX,a:az,pointer:e.pointerId,moved:false,id:hit(e)}
+  orbit.setPointerCapture(e.pointerId)
+ }
  orbit.onpointermove=e=>{
- if(!drag){const id=Cargo.hit(e.clientX,e.clientY);orbit.style.cursor=id?'pointer':'';orbit.title=id?'Xem lô hàng '+id:'Kéo ngang để xoay tàu';return}
- let offset=e.clientX-drag.x
- if(Math.abs(offset)>4)drag.moved=true
- if(!drag.moved)return
- if(scene&&Cargo.gpu){az=Math.min(60,Math.max(4,drag.a-offset*.22));scene.pose(az,true)}
- else{let aim=drag.a-offset*.26,k=angles.reduce((a,b)=>Math.abs(b-aim)<Math.abs(a-aim)?b:a);if(az!==k)angle(k)}
+  if(!drag){const id=hit(e);orbit.style.cursor=id?'pointer':'';orbit.title=id?'Xem lô hàng '+id:'Kéo ngang để xoay tàu 360°';return}
+  if(drag.pointer!==e.pointerId)return
+  let offset=e.clientX-drag.x
+  if(!drag.moved&&Math.abs(offset)>4){drag.a=scene?.grab?.()??az;drag.moved=true}
+  if(!drag.moved)return
+  if(scene&&Cargo.gpu){scene.drag(drag.a-offset*222/Math.max(340,orbit.clientWidth))}
+  else{let aim=drag.a-offset*.26,k=angles.reduce((a,b)=>Math.abs(b-aim)<Math.abs(a-aim)?b:a);if(az!==k)angle(k)}
  }
- orbit.onpointerup=e=>{
- if(drag&&!drag.moved){const id=Cargo.hit(e.clientX,e.clientY);if(id)Cargo.select(id,null,true);else angle()}
- if(drag?.moved&&scene)frameBoat()
- drag=null
+ function finish(e){
+  if(!drag||e.pointerId!==drag.pointer)return
+  const {id,moved}=drag;drag=null;scene?.release?.()
+  if(!moved&&e.type==='pointerup'){if(id)Cargo.select(id,null,true);else angle()}
  }
- orbit.onpointercancel=()=>drag=null
- orbit.onkeydown=e=>{if(['Enter',' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();angle()}}
+ orbit.onpointerup=orbit.onpointercancel=orbit.onlostpointercapture=finish
+ orbit.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();angle(undefined,e.key==='ArrowLeft'?-1:1)}}
  orbit.addEventListener('click',e=>{if(e.detail===0)angle()})
  }
- function angle(n){
+ function angle(n,dir=1){
+ if(scene?.nudge&&Cargo.gpu){scene.nudge(dir);return}
  const img=$('#baseBoat');if(!img)return
  const nearest=angles.reduce((a,b)=>Math.abs(b-az)<Math.abs(a-az)?b:a)
  az=n??angles[(angles.indexOf(nearest)+1)%angles.length]
- if(scene)scene.pose(az,false)
  frameBoat()
  }
  function lift(){Cargo.clear(!Cargo.expanded)}
@@ -175,5 +181,5 @@ const Studio=(()=>{
  $('[data-a=earth]').hidden=!opt
  scene?.setRoute(r)
  }
- return {enter,clean,toggle,angle,lift,repaint,bars,flip,nextCity,paper,get paused(){return paused}}
+ return {enter,clean,toggle,angle,lift,repaint,snapshot(){scene?.snapshot?.()},bars,flip,nextCity,paper,get paused(){return paused}}
 })()

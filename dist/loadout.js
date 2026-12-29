@@ -50,5 +50,25 @@ export function cargoMesh(core){
    return [(point.x+1)*width*.5,(1-point.y)*height*.5,point.z]
   },true)
  }
- return {sync,annotate,dispose(){core.remove(mesh);mesh.dispose();shape.dispose();mat.dispose();map.dispose()}}
+ const pointer=new T.Vector2(),caster=new T.Raycaster(),bounds=new T.Box3(),inv=new T.Matrix4()
+ function pick(cam,canvas,x,y){
+  const rect=canvas.getBoundingClientRect()
+  pointer.set(2*(x-rect.left)/rect.width-1,1-2*(y-rect.top)/rect.height)
+  caster.setFromCamera(pointer,cam)
+  const ray=caster.ray.applyMatrix4(inv.copy(core.matrixWorld).invert())
+  let nearest=Infinity,id
+  for(const u of Cargo.units){
+   bounds.min.set(u.x-.497,u.y+u.dy-.215,u.z-.355)
+   bounds.max.set(u.x+.497,u.y+u.dy+.215,u.z+.355)
+   if(ray.intersectBox(bounds,point)){
+    const d=ray.origin.distanceToSquared(point)
+    if(d<nearest){nearest=d;id=u.id}
+   }
+  }
+  // The wheelhouse can obscure containers in a stern view.
+  bounds.min.set(-5.2,1,-1.2);bounds.max.set(-4.08,2.94,1.2)
+  if(id&&ray.intersectBox(bounds,point)&&ray.origin.distanceToSquared(point)<nearest)return
+  return id
+ }
+ return {sync,annotate,pick,dispose(){core.remove(mesh);mesh.dispose();shape.dispose();mat.dispose();map.dispose()}}
 }
