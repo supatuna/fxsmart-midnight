@@ -1,0 +1,111 @@
+.card.bankHero{
+ --chosen:#54ffe0;display:grid;grid-template-columns:clamp(278px,27vw,358px) minmax(0,1fr);
+ padding:0 24px 0 32px;isolation:isolate;position:relative;overflow:hidden;align-items:stretch;
+ background:radial-gradient(ellipse at 64% 5%,#0b37624a,transparent 44%),radial-gradient(ellipse at 74% 110%,#211e693f,transparent 52%),linear-gradient(115deg,#0b1b33 0%,#051328 44%,#050f22 81%,#071931);
+ border:1px solid #203855;box-shadow:inset 0 1px 0 #d1ecff07,0 12px 28px #01081822
+}
+.bankHero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 77% 84%,#5546b21c,transparent 44%);opacity:0;transition:opacity .6s}
+.bankHero[data-mode=towers]:before{opacity:1}
+.bankHero .rankMessage{position:relative;padding:26px 0;display:flex;gap:20px;flex-direction:column;align-items:flex-start;justify-content:space-between;z-index:1}
+.viewSelect{display:flex;align-items:stretch;gap:3px;border:1px solid #2a425f;border-radius:12px;background:#050e2099;padding:3px}
+.viewSelect button{border:1px solid transparent;min-height:32px;gap:7px;font-size:.838rem;font-weight:500;letter-spacing:-.018em;color:#a2b7d6;padding:5px 12px;border-radius:9px}
+.viewSelect button:hover{color:white;background:#ffffff08}
+.viewSelect svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.viewSelect [aria-pressed=true]{background:linear-gradient(135deg,#12385a,#123355);border-color:#34648b;color:#dffbff;box-shadow:0 1px 6px #010c1f66}
+.viewSelect [aria-pressed=true] svg{color:#64e6ff}
+.rankInfo{width:100%;position:relative}
+.rankInfo #method{font-size:.88rem;color:#b4c8df;letter-spacing:-.013em}
+.rankInfo #fav{font-size:clamp(1.64rem,2.26vw,2.14rem);line-height:1.15;letter-spacing:-.038em;margin:10px 0 0}
+.rankInfo #bestSum{font-size:clamp(1.22rem,1.63vw,1.52rem);font-weight:500;letter-spacing:-.038em;line-height:1.3;color:#eef7ff;margin:6px 0 13px;overflow-wrap:anywhere}
+.rankInfo #bestSum span{font-size:.76em;color:#c4d5ea;letter-spacing:0}
+.rankInfo .vsBank{display:flex;gap:6px;align-items:center;line-height:1.35;font-size:clamp(.81rem,1.04vw,.94rem);letter-spacing:-.018em;color:var(--chosen)}
+.bankHero .feeSwitch{position:static;min-height:26px;font-size:.894rem;color:#deeaff;gap:9px}
+.bankHero .feeSwitch[aria-pressed=true] i{background:#236aff}
+.bankArt{position:relative;width:100%;height:100%;min-width:0;min-height:clamp(314px,24.4vw,360px);isolation:isolate}
+.bankArt:has(.bankSpot:nth-child(4)){min-height:350px}
+.prismCanvas,.rankTargets{position:absolute;display:block;inset:0;width:100%;height:100%}
+.rankTargets{pointer-events:none}
+.bankSpot{
+ pointer-events:auto;position:absolute;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;
+ white-space:nowrap;gap:5px;text-align:left;padding:0 0 0 27px;left:calc(100% - var(--rail));width:var(--rail);
+ top:calc(100% * var(--i) / var(--n));height:calc(100% / var(--n));border-radius:10px
+}
+.bankSpot:focus-visible{outline-offset:-4px}
+.bankSpot:before{content:"";position:absolute;pointer-events:none;inset:13% -10px 13% 0;background:linear-gradient(to right,color-mix(in srgb,var(--tone) 10%,transparent),transparent);opacity:0;transition:opacity .28s;border-radius:12px}
+.bankSpot:hover:before,.bankSpot:focus-visible:before{opacity:1}
+.spotName{display:flex;align-items:center;gap:10px;font-size:.9rem;color:#d5e3f7;letter-spacing:-.015em}
+.spotName span{color:var(--tone);letter-spacing:.07em;font-size:.74rem;font-weight:600;border-right:1px solid #9eb5df42;padding-right:9px}
+.spotTotal{font-size:clamp(.965rem,1.32vw,1.19rem);letter-spacing:-.025em;color:#f2f7ff;font-weight:600}
+.firstBank .spotTotal,.bankSpot[aria-pressed=true] .spotName{color:var(--tone)}
+.bankHero[data-mode=flow] .bankSpot[aria-pressed=true] .spotName{font-weight:700}
+.prismNote{position:absolute;left:0;right:0;bottom:11px;display:block;font-size:.75rem;letter-spacing:-.012em;text-align:center;color:#96adcb;pointer-events:none}
+.bankHero[data-mode=towers] .bankSpot{
+ top:0;left:calc(var(--i) * 100% / var(--n));height:calc(100% - 26px);width:calc(100% / var(--n));align-items:center;text-align:center;padding:0;justify-content:flex-end
+}
+.bankHero[data-mode=towers] .bankSpot:before{inset:7% 1% 0;background:linear-gradient(transparent 10%,color-mix(in srgb,var(--tone) 8%,transparent),transparent)}
+.bankHero[data-mode=towers] .spotTotal{position:absolute;bottom:calc(100% - var(--topY) + 9px);font-size:clamp(.87rem,1.24vw,1.08rem)}
+.bankHero[data-mode=towers] .spotName{position:absolute;bottom:13px;color:var(--tone);font-weight:700;letter-spacing:.016em}
+.bankHero[data-mode=towers] .spotName span{font-size:.72rem;letter-spacing:.02em;font-weight:500}
+@media(max-width:1100px){
+ .card.bankHero{padding:0 16px 0 22px;grid-template-columns:263px minmax(0,1fr)}
+ .bankHero .rankMessage{gap:17px}
+ .bankHero[data-mode=flow] .bankSpot{padding-left:18px}
+ .bankHero[data-mode=flow] .spotName{font-size:.838rem;gap:8px}
+ .bankHero[data-mode=flow] .spotTotal{font-size:.93rem}
+}
+@media(max-width:895px){
+ .card.bankHero{display:block;padding:0 18px 6px}
+ .bankHero .rankMessage{display:grid;grid-template-columns:1fr auto;gap:18px 12px;padding:18px 4px 2px}
+ .bankHero .viewSelect{justify-self:start}
+ .bankHero .feeSwitch{grid-column:2;grid-row:1;align-self:center}
+ .rankInfo{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:5px 14px;grid-column:1/-1}
+ .rankInfo #method{grid-column:1/-1;font-size:.84rem}
+ .rankInfo #fav,.rankInfo #bestSum{margin:0}
+ .rankInfo #fav{font-size:1.46rem}
+ .rankInfo #bestSum{font-size:1.22rem}
+ .rankInfo .vsBank{grid-column:1/-1;margin-top:1px}
+ .bankArt{min-height:0;height:258px}
+ .bankArt:has(.bankSpot:nth-child(4)){min-height:288px}
+ .bankHero[data-mode=towers] .bankArt{height:280px}
+ .bankHero[data-mode=flow] .spotTotal{font-size:1.035rem}
+ .bankHero[data-mode=flow] .spotName{font-size:.9rem}
+ .prismNote{bottom:7px}
+}
+@media(max-width:560px){
+ .card.bankHero{padding:0 12px 6px}
+ .bankHero .rankMessage{padding:14px 2px 0;gap:16px 4px}
+ .bankHero .feeSwitch{font-size:.78rem;gap:4px}
+ .viewSelect{border-radius:10px;gap:0;padding:2px}
+ .viewSelect button{font-size:.75rem;padding:4px 8px;min-height:30px;gap:4px}
+ .viewSelect svg{width:14px;height:14px}
+ .rankInfo{gap:6px 9px}
+ .rankInfo #method{font-size:.78rem}
+ .rankInfo #fav{font-size:1.21rem}
+ .rankInfo #bestSum{font-size:1rem}
+ .rankInfo .vsBank{font-size:.8rem;gap:4px;margin:0}
+ .bankHero[data-mode=flow] .spotName{font-size:.78rem;gap:5px}
+ .bankHero[data-mode=flow] .spotTotal{font-size:.85rem}
+ .bankHero[data-mode=flow] .bankSpot{padding-left:14px;gap:3px}
+ .bankHero[data-mode=towers] .bankSpot .spotTotal{font-size:.78rem}
+ .bankHero[data-mode=towers] .spotName{font-size:.79rem;gap:5px}
+ .bankHero .spotName span{padding-right:6px;font-size:.68rem}
+ .bankArt{height:228px}
+ .bankHero[data-mode=towers] .bankArt{height:247px}
+ .bankHero .prismNote{font-size:.7rem}
+}
+@media(max-width:410px){
+ .bankHero .viewSelect svg,.bankHero .dense .spotName span{display:none}
+ .bankHero[data-mode=flow] .spotTotal{font-size:.765rem}
+ .bankHero[data-mode=towers] .bankSpot .spotTotal{font-size:.729rem}
+ .rankInfo{display:flex;flex-wrap:wrap}
+ .rankInfo #method,.rankInfo .vsBank{flex-basis:100%}
+}
+@media(max-width:365px){
+ .card.bankHero{padding-inline:7px}
+ .viewSelect button{font-size:.696rem;padding:4px 5px}
+ .bankHero .feeSwitch{font-size:.7rem;gap:0}
+ .bankHero[data-mode=flow] .spotTotal{font-size:.725rem}
+}
+.prismCanvas{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 98%,transparent)}
+.bankHero[data-mode=towers] .bankSpot[aria-pressed=true] .spotTotal{color:var(--tone)}
+.bankHero[data-mode=towers] .bankSpot[aria-pressed=true] .spotName::after{content:"";position:absolute;bottom:-7px;left:20%;right:20%;height:2px;background:var(--tone);border-radius:2px;box-shadow:0 0 8px var(--tone)}

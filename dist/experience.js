@@ -10,7 +10,7 @@ function toggleTour(){
  if(!first){notify('Hãy tạo một kỳ thanh toán để trình diễn.');return}
  focusId=first.id;simBank='';simDelta=0;tourOn=true
  const show=k=>{dlg.close();view=k;render();window.scrollTo({top:0,behavior:'instant'})}
- const sequence=[[0,()=>show('book')],[1050,()=>Cargo.select(first.id,null,true)],[2380,()=>Studio.angle()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[8750,()=>show('compare')],[9100,()=>Studio.bars()],[11900,()=>Studio.bars()],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
+ const sequence=[[0,()=>show('book')],[1050,()=>Cargo.select(first.id,null,true)],[2380,()=>Studio.angle()],[4300,()=>show('rates')],[6100,()=>Studio.flip()],[8750,()=>{show('compare');Studio.setView('flow')}],[10650,()=>Studio.bars()],[12100,()=>Studio.bars()],[13400,()=>Studio.setView('towers')],[15400,()=>show('cash')],[17600,()=>Studio.nextCity()],[20900,()=>{show('book');openRow(first.id)}],[23000,()=>Studio.paper(1)],[25100,()=>Studio.paper(2)],[28200,()=>{dlg.close();stopTour()}]]
  tourQueue=sequence.map(([ms,f])=>setTimeout(f,ms))
 }
 document.addEventListener('pointerdown',e=>{if(tourOn&&!e.target.closest('[data-a="tour"]'))stopTour()},true)
@@ -19,13 +19,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()}
 function coinBlock(){
  return `<div class="coinCopy"><h2>Quy đổi ngoại tệ</h2><p class="sub">${sampleTime()} · 23/12/2026 · BIDV</p><label class="calcInput"><input aria-label="Số tiền quy đổi" type="number" min="1" step="1" max="100000000" value="20000" id="coinValue"><strong id="ccy">USD</strong></label><div id="coinTotal" aria-live="polite"></div><button class="textbtn" data-a="flip">${ic('swap',16)}Đổi chiều</button></div>
  <button data-a="flip" class="coinCanvas" aria-label="Lật đồng xu để đổi chiều quy đổi" title="Đổi chiều quy đổi"><img id="coinBack" src="assets/coin0.webp" alt=""><canvas class="stage3" id="model"></canvas></button>`
-}
-const realAmount=(b,r,fees)=>b.net+(fees?0:(r.type==='out'?-b.fee:b.fee))
-function bankViz(r,items){
- if(!items.length)return ''
- return `<section class="card bankHero"><div class="rankMessage"><div class="sub" id="method"></div><h2 id="fav"></h2><div id="bestSum"></div>${btn('fees','', '', 'feeSwitch','aria-pressed="true"')}</div>
- <div class="crystal"><button class="cubes" data-a="fees" aria-label="So sánh trước và sau phí">${items.map(item=>`<span class="block" data-code="${item.code}"><span class="sum"></span><i><i></i></i><b>${item.name==='BIDV'?'BIDV':item.code}</b></span>`).join('')}</button>
- <small id="scaleNote"></small></div></section>`
 }
 const places={'Sakura Trading':['Tokyo',139.7,35.7],'Nordic Wood':['Oslo',10.75,59.91],'Hanseong Tech':['Seoul',126.98,37.56],'Pacific Foods':['Sydney',151.2,-33.9],'Atlas Industries':['Dubai',55.3,25.2],'Golden Rice':['Singapore',103.8,1.3],'Alpine Textiles':['Zurich',8.54,47.38],'Lumen Materials':['Thượng Hải',121.5,31.2]}
 function globeBlock(rows){
@@ -37,14 +30,14 @@ function drawDossier(r,b){
  <div class="paperTabs">${cards.map(([t],i)=>btn('paper:'+i,t,'','docTab')).join('')}</div><small>Chứng từ minh họa</small></div>`
 }
 const Studio=(()=>{
- let paused=reducedMotion,run=0,scene=null,fees=true,front=true,az=27,lane=0
+ let paused=reducedMotion,run=0,scene=null,front=true,az=27,lane=0
  const angles=[27,46,6,58],cache=new Map()
  function clean(){
  run++;scene?.dispose();scene=null;Harbor.stop();Cargo.unmount()
  }
  function enter(name){
- const seq=run;az=27;front=true;fees=true
- if(name==='compare'&&document.querySelector('.bankHero')){bars(true);return}
+ const seq=run;az=27;front=true
+ if(name==='compare'&&document.querySelector('.bankHero')){scene=makeBankStage(find(focusId));return}
  if(name==='cash'){
  const options=$('[name=port]');lane=options?Math.max(0,options.selectedIndex):0
  nextCity(options?.value||'none')
@@ -135,29 +128,8 @@ const Studio=(()=>{
  if(reducedMotion||scene)update()
  else gsap.timeline().to(img,{rotateY:90,duration:.24,ease:'power2.in',onComplete:update}).fromTo(img,{rotateY:-90},{rotateY:0,duration:.44,ease:'back.out(1.4)'})
  }
- function bars(first=false){
- if(!$('#fav'))return
- if(!first)fees=!fees
- const r=find(focusId),out=r.type==='out',items=ranked(r).filter(b=>b.valid),val=b=>realAmount(b,r,fees)
- const arr=[...items].sort((a,b)=>(out?1:-1)*(val(a)-val(b)))
- const nums=items.flatMap(b=>[b.net,realAmount(b,r,false)]),lo=Math.min(...nums),hi=Math.max(...nums),base=Math.floor(lo-Math.max(1,(hi-lo)*.35)),win=arr[0]
- const ties=arr.filter(b=>val(b)===val(win)).length
- $('#method').textContent=(arr.length===1?'Một báo giá hợp lệ':out?'Tổng chi thấp nhất':'Thực thu cao nhất')+' · '+(fees?'Sau phí':'Trước phí')
- $('#fav').textContent=ties>1?ties+' ngân hàng đồng hạng':win.name
- $('#bestSum').textContent=fmt(val(win))+' VND'
- const sw=$('[data-a=fees].feeSwitch');sw.innerHTML='<i></i>Tính cả phí';sw.setAttribute('aria-pressed',String(fees))
- $('#scaleNote').textContent='Mốc '+fmt(base)+' đ · '+(hi>1e6?'Triệu VND':'VND')
- for(const el of document.querySelectorAll('.block')){
- let idx=arr.findIndex(b=>b.code===el.dataset.code),n=val(arr[idx])
- el.style.width=(100/arr.length)+'%';el.classList.toggle('win',n===val(win))
- const total=hi>1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:3}):fmt(n)
- el.querySelector('.sum').textContent=total;el.title=arr[idx].name+' · '+fmt(n)+' đ'
- const h=100*(n-base)/(hi-base)
- gsap.to(el,{left:idx*100/arr.length+'%',duration:first||reducedMotion?0:.82,overwrite:true,ease:'power3.inOut'})
- gsap.to(el.querySelector(':scope >i'),{height:h+'px',duration:reducedMotion?0:.78,delay:first?idx*.08:0,ease:'power3.out',overwrite:true})
- gsap.to(el.querySelector('.sum'),{bottom:h+42+'px',duration:reducedMotion?0:.78,ease:'power3.out',overwrite:true})
- }
- }
+ function bars(){scene?.toggleFees?.()}
+ function setView(name){scene?.switchView?.(name)}
  function paper(i,intro=false){
  document.querySelectorAll('.paper').forEach((el,j)=>{
  const p=(j+3-i)%3,dir=p===1?1:p===2?-1:0
@@ -181,5 +153,5 @@ const Studio=(()=>{
  $('[data-a=earth]').hidden=!opt
  scene?.setRoute(r)
  }
- return {enter,clean,toggle,angle,lift,repaint,snapshot(){scene?.snapshot?.()},bars,flip,nextCity,paper,get paused(){return paused}}
+ return {enter,clean,toggle,angle,lift,repaint,snapshot(){scene?.snapshot?.()},bars,setView,flip,nextCity,paper,get paused(){return paused}}
 })()

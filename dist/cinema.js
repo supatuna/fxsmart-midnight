@@ -67,7 +67,7 @@ const Cinema=(()=>{
    track(get('.coinCanvas'),[{transform:'perspective(800px) translateX(28%) scale(1.65) rotateY(-115deg) rotate(-21deg)'},{transform:'perspective(800px) translateX(0) scale(1) rotateY(0) rotate(0)'}],1240,100)
    track(get('.graph>svg'),[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],1050,170)
   }else if(next==='compare'){
-   track(get('.crystal'),[{transform:'perspective(850px) translate(3%,16%) rotateX(24deg) scale(1.22)'},{transform:'perspective(850px) translate(0,0) rotateX(0) scale(1)'}],1050,75)
+   track(get('.bankArt'),[{transform:'perspective(850px) translate(-5%,5%) rotateX(12deg) scale(1.16)'},{transform:'perspective(850px) translate(0,0) rotateX(0) scale(1)'}],1050,75)
   }else if(next==='cash'){
    track(get('#globe'),[{transform:'translate(10%,35%) scale(1.85) rotate(-19deg)'},{transform:'translate(0,0) scale(1) rotate(0)'}],1450,105)
   }else if(next==='book'){

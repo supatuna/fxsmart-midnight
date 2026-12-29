@@ -101,19 +101,6 @@ dialog{box-shadow:0 28px 110px #15171c33}dialog::backdrop{background:#16181e63;b
 .feeSwitch i:after{content:"";width:16px;height:16px;background:white;border-radius:50%;transition:.22s}
 .feeSwitch[aria-pressed=true] i{background:#141619}
 .feeSwitch[aria-pressed=true] i:after{transform:translateX(15px)}
-.crystal{position:relative;text-align:center;min-width:0;max-width:680px}
-.cubes{display:block;height:166px;width:100%;position:relative}
-.cubes:after{content:"";position:absolute;bottom:31px;left:0;right:0;height:1px;background:#cfd1d5;z-index:-1}
-.block{position:absolute;bottom:0;min-height:100%;display:flex;align-items:center;flex-direction:column;justify-content:end;transform-style:preserve-3d}
-.block .sum{position:absolute;font-size:.91rem;letter-spacing:-.03em}
-.block>b{height:31px;line-height:36px;font-size:.85rem}
-.block>i{position:relative;width:min(45%,92px);height:0;background:linear-gradient(95deg,#a1a6ae,#d1d5da);transform-style:preserve-3d;transition:background .35s;transform:translateX(-5px)}
-.block>i:before,.block>i:after{position:absolute;content:"";background:#f3f5f7}
-.block>i:before{inset:0 0 auto 0;height:9px;transform-origin:bottom left;transform:translateY(-100%) skewX(-54deg);box-shadow:inset 0 0 1px #9c9ca3}
-.block>i:after{left:100%;top:0;bottom:0;width:12px;transform-origin:top left;transform:skewY(-36.5deg);background:#828891}
-.block.win>i{background:linear-gradient(100deg,#1b1c20,#50535b)}
-.block.win>i:before{background:#737780}.block.win>i:after{background:#15161a}
-.block.win .sum{font-weight:700}.crystal small{font-size:.8rem;margin-top:7px}
 .cashTop{grid-template-columns:35% 1fr}
 .stats{display:flex;flex-direction:column;gap:15px}.stats .panel{flex:1}
 .globeBox{display:flex;padding:28px;align-items:center}
@@ -186,7 +173,7 @@ main{padding-top:19px}.pagehead{margin-bottom:16px}h1{font-size:1.7rem}.summary{
 .datePick .select svg{right:3px}h1{font-size:1.36rem}.pagehead{gap:7px}
 .globeBox{min-height:237px;padding:15px}.routeInfo h2{font-size:1.08rem}.routeInfo #volume{font-size:.96rem}.routeInfo .sub,.stats .sub{font-size:.8rem}.routeInfo .select{margin:13px 0}.routeInfo select{font-size:.81rem;padding-left:8px}.stats h2{font-size:1.14rem}.stats .panel{padding:13px 11px}
 #globe{width:51%}.paperStack{height:161px}
-.rankMessage .sub{font-size:.8rem;max-width:65%}.bankHero{padding:16px 10px}.rankMessage{padding-left:4px}.block>b,.block .sum{font-size:.76rem}.crystal small{font-size:.73rem}.feeSwitch{font-size:.8rem;gap:4px}.feeSwitch i{transform:scale(.9)}
+.rankMessage .sub{font-size:.8rem;max-width:65%}.bankHero{padding:16px 10px}.rankMessage{padding-left:4px}.feeSwitch{font-size:.8rem;gap:4px}.feeSwitch i{transform:scale(.9)}
 }
 @media(max-width:425px){
 .bar .brand{font-size:1.13rem;gap:4px}.bar .brand img{width:26px}.navlink{font-size:.8rem}.tools{gap:5px}.tools .iconbtn{min-width:27px}
