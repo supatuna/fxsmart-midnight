@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FXSmart · Trải nghiệm 3D</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="space"></canvas>
+<div class="shell">
+<header>
+ <div class="brand"><img src="logo.svg" alt="">FXSmart<span>3D</span></div>
+ <div class="tools">
+ <button id="sound" aria-label="Bật âm thanh" aria-pressed="false" title="Âm thanh"></button>
+ <button id="auto" aria-pressed="false"></button>
+ <button id="fullscreen" aria-label="Toàn màn hình" title="Toàn màn hình"></button>
+ </div>
+</header>
+<main>
+<div id="info"></div>
+<div id="stage" role="button" tabindex="0" aria-label="Xoay địa cầu">
+ <canvas id="earth"></canvas>
+ <div id="world"></div>
+ <div id="tip"></div>
+</div>
+</main>
+<nav id="dock" aria-label="Chọn hiệu ứng"></nav>
+<footer><span><i></i> Dữ liệu mô phỏng</span><span class="shortcut">Phím <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> để đổi cảnh</span><span class="mini">Chạm để đổi cảnh</span></footer>
+</div>
+<canvas id="fx"></canvas>
+<script src="land.js"></script><script src="globe.js"></script><script src="ui.js"></script>
+</body></html>
