@@ -1,4 +1,4 @@
-const TODAY='2026-12-23',KEY='fxsmart-vn-demo-3',DEFAULT_MONTH='2026-12'
+const TODAY='2026-12-23',KEY='fxsmart-midnight-v1',DEFAULT_MONTH='2026-12'
 const baseBanks=[
  {name:'Vietcombank',code:'VCB',color:'#087547',sell:26150,buy:25900,out:2400000,in:300000,status:'valid'},
  {name:'BIDV',code:'BID',color:'#00777e',sell:26180,buy:25920,out:1200000,in:600000,status:'valid'},

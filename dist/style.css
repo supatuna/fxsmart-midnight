@@ -51,7 +51,7 @@ main{padding:30px 0 46px}.pagehead{margin-bottom:23px;gap:16px}.heading{gap:20px
 .summary,.twocol{display:grid;grid-template-columns:1.41fr 1fr;gap:22px;margin-bottom:25px}
 .summary{--ht:clamp(218px,16.6vw,254px)}
 .ocean,.card{border-radius:17px;background:white;box-shadow:0 2px 6px #142e5505,0 1px 2px #142e5503;border:1px solid var(--line);min-width:0}
-.ocean{height:var(--ht);color:white;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:#123dd1 url(port.png) center center/cover no-repeat;border:0;padding:0 4.6%;overflow:hidden;box-shadow:0 3px 8px #092a990f}
+.ocean{height:var(--ht);color:white;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:#04142e;border:0;padding:0 4.6%;overflow:hidden;box-shadow:0 3px 8px #092a990f}
 .kpi{width:38%;min-width:198px}
 .kpi+.kpi{border-top:1px solid #ffffff4a;margin-top:clamp(13px,1.04vw,20px);padding-top:clamp(13px,1.04vw,20px)}
 .klabel{font-size:.925rem;gap:9px;font-weight:500;color:#f5f9ff;-webkit-text-stroke:.12px}

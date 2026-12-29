@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s),page=$('#page'),dlg=$('#dialog')
 const svgs={
+ cube:'<path d="m12 2 9 5.1v10L12 22l-9-4.9v-10zM3 7.1l9 5 9-5M12 12v10m-4.5-17.4 9 5"/>',
+ play:'<path d="m6 4 13 8-13 8Z"/>',pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
  ledger:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m4-13h4m-4 4h4m-4 4h3"/>',
  bank:'<path d="m3 8 9-5 9 5v1H3zm2 4v6m5-6v6m4-6v6m5-6v6M2 21h20"/>',
  swap:'<path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/>',
@@ -31,7 +33,7 @@ const opt=(v,t,sel)=>`<option value="${esc(v)}" ${v==sel?'selected':''}>${esc(t)
 const sel=(name,options,cur,label,cl='')=>`<div class="select ${cl}"><select aria-label="${label}" name="${name}">${options.map(([v,t])=>opt(v,t,cur)).join('')}</select>${ic('down',15)}</div>`
 function getState(){try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch{return seed()}}
 let state=getState(),view='book',focusId='NK-001',type='all',q='',status='all',order='date',rev=false,range='7',limit=6,pno=1,timer,simBank='',simDelta=0
-const labels={book:['ledger','Sổ thanh toán'],rates:['bank','Tỷ giá ngân hàng'],compare:['swap','So sánh'],cash:['line','Dòng tiền']}
+const labels={book:['ledger','Sổ thanh toán'],rates:['bank','Tỷ giá'],compare:['swap','So sánh'],cash:['line','Dòng tiền']}
 const allMonth=()=>state.rows.filter(r=>state.month==='all'||r.date.startsWith(state.month)),openRows=()=>allMonth().filter(r=>!r.paid),find=id=>state.rows.find(x=>x.id===id)
 function notify(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').classList.add('on');timer=setTimeout(()=>$('#toast').classList.remove('on'),3100)}
 function save(t){try{localStorage.setItem(KEY,JSON.stringify(state));if(t)notify(t)}catch{notify('Thay đổi chỉ được lưu trong phiên này.')} }
@@ -56,18 +58,49 @@ function monthPicker(){
  let months=[...new Set([DEFAULT_MONTH,...state.rows.map(r=>r.date.slice(0,7))])].sort()
  return `<div class="datePick">${ic('calendar',17)}${sel('month',[...months.map(m=>[m,dateStr(m)]),['all',dateStr('all')]],state.month,'Chọn tháng')}</div>`
 }
-function head(actions,period=false){return `<div class="pagehead"><div class="heading"><h1>${labels[view][1]}</h1>${period?monthPicker():''}</div><div class="actions">${actions}</div></div>`}
+function head(actions,period=false){return `<div class="pagehead"><div class="heading"><h1>${view==='rates'?'Tỷ giá ngân hàng':labels[view][1]}</h1>${period?monthPicker():''}</div><div class="actions">${actions}</div></div>`}
+function showTheater(scene){
+ const opened=state.rows.filter(r=>!r.paid),rows=(view==='book'&&!dlg.open)?openRows():opened
+ const choices=rows
+ const r=choices.find(x=>x.id===focusId)||choices[0]
+ if(!r){notify('Chọn tháng có kỳ đang mở để xem mô phỏng.');return}
+ const theater=$('#theater')
+ const models=choices.map(row=>({...row,banks:ranked(row).filter(b=>b.valid)}))
+ window.fxModels={models,initial:r.id,scene}
+ theater.innerHTML='<iframe src="motion/index.html" title="FXSmart 3D" allowfullscreen></iframe>'
+ theater.showModal()
+ Harbor.suspend(true)
+ if(!reducedMotion)gsap.fromTo(theater,{opacity:.2,scale:.9},{opacity:1,scale:1,ease:'power3.out',duration:.48,clearProps:'opacity,transform'})
+}
+window.endTheater=(id,jump)=>{
+ const changed=focusId!==id
+ if(changed){focusId=id;simDelta=0;simBank=''}
+ $('#theater').close()
+ if(jump){dlg.close();view='compare';render();window.scrollTo(0,0)}
+ else if(changed){if(dlg.open)openRow(id);else if(view==='compare')render()}
+}
+$('#theater').addEventListener('close',()=>{$('#theater').innerHTML='';delete window.fxModels;Harbor.suspend(false)})
 function render(){
- bar();document.title='FXSmart · '+labels[view][1]
+ Harbor.stop();bar();document.title='FXSmart · '+labels[view][1]
  if(view==='book')book(); if(view==='compare')compare();if(view==='rates')rates();if(view==='cash')cash()
+ if(view!=='book' && state.rows.some(r=>!r.paid)){
+ const stage=view==='rates'?1:view==='compare'?2:0
+ $('.pagehead .actions').insertAdjacentHTML('afterbegin',btn('theater:'+stage,'Xem 3D','cube','btn inpage','aria-label="Xem 3D"'))
+ }
+ if(!reducedMotion)gsap.fromTo('#page>.card,#page>.twocol,.summary,.pagehead',{opacity:.25,y:10},{opacity:1,y:0,clearProps:'opacity,transform',duration:.42,stagger:.045,ease:'power2.out'})
 }
 function book(){
  const total=t=>openRows().filter(r=>r.type===t).reduce((a,r)=>a+r.qty,0)
  page.innerHTML=head(btn('export','Xuất CSV','download','btn','aria-label="Xuất CSV"')+btn('add','Thêm thanh toán','plus','btn primary'),true)+`
- <div class="summary"><section class="ocean" aria-label="Tổng các kỳ chưa hoàn tất">${['out','in'].map(t=>`<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>Tổng phải ${t==='out'?'trả':'thu'}</div><div class="amount">${fmt(total(t))} <em>USD</em></div></div>`).join('')}</section>
- <section class="card chart" id="chart"></section></div>
+ <div class="summary"><section class="ocean" aria-label="Tổng các kỳ chưa hoàn tất">
+ <div class="harbor" aria-hidden="true"></div><canvas id="routeMap" aria-hidden="true"></canvas>
+ <button class="passage" data-a="theater:0" aria-label="Khám phá bản đồ 3D" title="Khám phá bản đồ 3D"></button>
+ <button class="vessel" data-a="theater:4" aria-label="Xem tàu container 3D" title="Xem tàu container 3D"></button>
+ <div class="heroControls">${btn("theater:0","Khám phá 3D","cube","cinema")}${btn("pause","",Harbor.paused?"play":"pause","motionSwitch",'aria-label="'+(Harbor.paused?'Phát':'Tạm dừng')+' hiệu ứng"')}</div>${['out','in'].map(t=>`<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>Tổng phải ${t==='out'?'trả':'thu'}</div><div class="amount">${fmt(total(t))} <em>USD</em></div></div>`).join('')}</section>
+ </div>
  <section class="card ledger"><div class="toolbar"><div class="tabs" id="tabs"></div><div class="actions"><label class="search">${ic('search')}<input type="search" id="query" placeholder="${window.innerWidth<530?'Tìm trong sổ...':'Tìm đối tác, hợp đồng...'}" value="${esc(q)}" aria-label="Tìm đối tác, hợp đồng"></label>${btn('filter','Bộ lọc'+(status!=='all'?' (1)':''),'filter','btn filter '+(status!=='all'?'blue':''))}</div></div><div id="grid"></div></section>`
- chart(); grid()
+ grid();Harbor.start()
+ document.querySelectorAll('.amount').forEach(el=>{const n=el.textContent.trim().length; if(n>12)el.style.fontSize='clamp(16px,'+Math.min(2.65,34/n)+'vw,36px)'})
 }
 function flags(){return `<span class="flags"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#fff"/><path d="M0 2H30M0 6H30M0 10H30M0 14H30M0 18H30M0 22H30M0 26H30M0 30H30" stroke="#e0374d" stroke-width="2"/><path d="M0 0h16v16H0z" fill="#244795"/><path d="M3 4h12M1 7h14M1 10h14M1 13h14" stroke="white" stroke-dasharray="1 2" stroke-width="1.3"/></svg><svg viewBox="0 0 30 30"><path fill="#e92332" d="M0 0H30V30H0z"/><path fill="#ffdf37" d="m15 6 2 6h7l-5.5 4 2.2 6.7-5.7-4.2-5.7 4.2L11.5 16 6 12h7z"/></svg></span>`}
 function chart(){
@@ -80,9 +113,9 @@ function chart(){
  target.innerHTML=`<div class="spread"><div class="pair">${flags()}USD/VND<span class="refbank">BIDV · Bán</span></div>${sel('range',[[7,'7 ngày'],[30,'30 ngày']],range,'Khoảng thời gian','period')}</div>
  <div class="price"><b>${fmt(v)}</b><span class="move ${pct<0?'negative':''}">${ic('up',16)} ${pct>0?'+':''}${pct.toFixed(2).replace('.',',')}%</span></div>
  <div class="graph" aria-label="Giá bán BIDV mẫu, kết thúc ngày 23/12/2026"><svg viewBox="0 0 505 100" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#367bff" stop-opacity=".25"/><stop offset="1" stop-color="#427aff" stop-opacity=".015"/></linearGradient></defs>
- <path d="M0 12H505M0 49H505M0 86H505" stroke="#dce3ef" stroke-dasharray="4 4" fill="none"/>
- <path d="${line} L495,100H5Z" fill="url(#fill)"/><path d="${line}" stroke="#2662ff" stroke-width="2.35" fill="none" vector-effect="non-scaling-stroke"/>
- <circle cx="495" cy="${y}" r="10" fill="#2760ff" opacity=".16"/><circle cx="495" cy="${y}" r="5.2" fill="#2460ff" stroke="white" stroke-width="1.7"/></svg><div id="hint" hidden></div></div>
+ <path d="M0 12H505M0 49H505M0 86H505" stroke="#244563" stroke-dasharray="4 4" fill="none"/>
+ <path d="${line} L495,100H5Z" fill="url(#fill)"/><path d="${line}" stroke="#40c4ff" stroke-width="2.35" fill="none" vector-effect="non-scaling-stroke"/>
+ <circle cx="495" cy="${y}" r="10" fill="#37bbff" opacity=".16"/><circle cx="495" cy="${y}" r="5.2" fill="#2460ff" stroke="white" stroke-width="1.7"/></svg><div id="hint" hidden></div></div>
  <div class="ticks">${dayidx.map(t=>'<span>'+String(t).padStart(2,'0')+'/'+(range==='30'&&t>23?'11':'12')+'</span>').join('')}</div>`
  const graph=$('.graph'),hint=$('#hint')
  graph.onpointermove=ev=>{let f=Math.max(0,Math.min(1,(ev.clientX-graph.getBoundingClientRect().left)/graph.offsetWidth)),i=Math.round(f*(data.length-1)),d=new Date(TODAY);d.setUTCDate(d.getUTCDate()-Math.round((data.length-1-i)*(Number(range)-1)/(data.length-1)));hint.style.left=Math.max(75,Math.min(graph.offsetWidth-75,graph.offsetWidth*f))+'px';hint.hidden=false;hint.textContent='BIDV · '+date(d.toISOString().slice(0,10)).slice(0,5)+' · '+fmt(data[i])}
@@ -104,6 +137,7 @@ function modal(title,body,wide=false){
  dlg.className=wide?'wide':''
  dlg.innerHTML=`<div class="dhead"><h2 id="dtitle">${title}</h2>${btn('close','','close','iconbtn','aria-label="Đóng"')}</div><div class="dbody">${body}</div>`
  if(!dlg.open)dlg.showModal()
+ if(!reducedMotion)gsap.fromTo(dlg,{opacity:0,y:25,rotateX:-12,scale:.97,transformPerspective:850},{opacity:1,y:0,scale:1,rotateX:0,duration:.36,ease:'power3.out',clearProps:'transform,opacity'})
  dlg.scrollTop=0
 }
 function warnings(){return state.rows.filter(r=>!r.paid).map(r=>{
@@ -143,11 +177,12 @@ function openRow(id){
  ${[['Hạn thanh toán',date(r.date)],['Giá trị kỳ',fmt(r.qty)+' USD'],['Đã chốt tỷ giá',fmt(r.locked)+' USD'],['Chưa chốt',fmt(r.paid?0:r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ'],[r.paid?'Giá trị hoàn tất':out?'Dự chi':'Dự thu',b?fmt(b.net)+' đ':'Chưa có giá']].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')}
  </div>
  <div class="spread dline"><b>So với dự toán</b>${difference(r,b)}</div>
- ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+fmt(b.rate)+' VND/USD · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/USD.':'')):note('Cần thêm báo giá còn hiệu lực.')}
+ ${b?note((r.paid?'Đã hoàn tất với ':ranked(r).filter(x=>x.valid&&x.net===b.net).length>1?'Đồng hạng tốt nhất · ':ranked(r).filter(x=>x.valid).length>=2?'Đề xuất ':'Tạm tính theo ')+'<b>'+b.name+'</b> · '+fmt(b.rate)+' VND/USD · Phí '+fmt(b.fee)+' đ'+(r.locked?'<br>Phần đã chốt tính theo giá '+fmt(r.fixed)+' VND/USD.':'')):note('Cần thêm báo giá còn hiệu lực.')}
  ${r.log.length?'<details><summary>Lịch sử thay đổi</summary><p>Dự toán gốc '+fmt(r.original)+' đ</p>'+r.log.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':''}
+ ${!r.paid?btn('theater:3','Khám phá hợp đồng 3D','cube','btn showcase'):''}
  <div class="submit detailbuttons">${btn('del:'+id,'','trash','iconbtn danger','aria-label="Xóa kỳ thanh toán"')}${r.paid?btn('reopen:'+id,'Mở lại kỳ','refresh'):btn('edit:'+id,'Sửa','edit')+(b?btn('paid:'+id,'Hoàn tất','ok'):'')+btn('go:'+id,'So sánh','swap','btn primary')}</div>`)
 }
-function bankId(b){return '<span class="bankname"><span style="background:'+b.color+'">'+b.code+'</span>'+b.name+'</span>'}
+function bankId(b){return '<span class="bankname"><span style="background:'+b.color+'">'+(b.code==='BID'?'BIDV':b.code)+'</span>'+b.name+'</span>'}
 function validity(b,fee=true){
  if(b.status!=='valid')return '<span class="chip neutral">'+(b.status==='expired'?'Hết hạn':'Chưa rõ hạn')+'</span>'
  if(fee&&b.fee===null)return '<span class="chip neutral">Thiếu phí</span>'
@@ -165,11 +200,15 @@ function rates(){
 }
 function sampleTime(){return '09:'+String(15+state.scan%40).padStart(2,'0')}
 function scan(){
- if(!navigator.onLine){notify('Đang ngoại tuyến. Giữ nguyên phiên gần nhất.');return}
+ 
  state.scan++
  let shifts=[[0,0,0,0],[20,15,-10,5],[-15,40,15,-5],[30,-20,20,10]][state.scan%4]
  state.bank=baseBanks.map((b,i)=>({...b,last:state.bank[i].sell,sell:b.sell+shifts[i],buy:b.buy+shifts[i]}))
  save('Đã cập nhật 4 ngân hàng mẫu · '+sampleTime());render()
+ if(!reducedMotion){
+ gsap.from('.graph>svg',{clipPath:'inset(0 100% 0 0)',duration:.85,ease:'power2.inOut'})
+ gsap.from('.bankgrid tbody tr',{duration:.55,rotateX:65,transformPerspective:580,stagger:.08,opacity:.2,clearProps:'transform,opacity'})
+ gsap.from('[data-a="scan"] svg',{duration:.92,rotation:-360})}
 }
 function quoteForm(code){
  const r=find(focusId),b=ranked(r).find(b=>b.code===code),out=r.type==='out'
@@ -193,7 +232,7 @@ function compare(){
  `<section class="card panel chooseRow"><div>${sel('periodId',options.map(r=>[r.id,r.id+' · '+r.name]),r.id,'Chọn kỳ thanh toán','periodId')}${typeMark(r)}</div>
  <div class="miniFacts">${[['Đến hạn',date(r.date)],['Chưa chốt',fmt(r.qty-r.locked)+' USD'],['Dự toán',fmt(r.budget)+' đ']].map(([l,a])=>'<div><small>'+l+'</small><b>'+a+'</b></div>').join('')}</div></section>
  <section class="card panel"><div class="spread"><h2>${out?'Tổng chi sau phí':'Thực thu sau phí'}</h2><span class="sub">Đơn vị VND</span></div>
- <div class="scroll"><table class="data quotes ${out?'imports':'exports'}"><thead><tr><th>Ngân hàng</th><th class="num">${out?'Giá bán':'Giá mua'}</th><th class="num">Tổng phí</th><th class="num">${out?'Tổng chi':'Thực thu'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="${x===b&&next?'winner':''}" data-a="quote:${x.code}"><td>${bankId(x)}${r.quotes[x.code]?'<small>Giá riêng</small>':''}</td><td class="num">${fmt(x.rate)}</td><td class="num">${x.fee===null?'—':fmt(x.fee)}</td><td class="num heavy">${x.valid?fmt(x.net):'—'}</td><td>${x===b&&next?'<span class="chip pick">Đề xuất</span>':validity(x)}</td><td>${btn('quote:'+x.code,'','edit','iconbtn','aria-label="Sửa báo giá '+x.name+'"')}</td></tr>`).join('')}</tbody></table></div>
+ <div class="scroll"><table class="data quotes ${out?'imports':'exports'}"><thead><tr><th>Ngân hàng</th><th class="num">${out?'Giá bán':'Giá mua'}</th><th class="num">Tổng phí</th><th class="num">${out?'Tổng chi':'Thực thu'}</th><th>Trạng thái</th><th></th></tr></thead><tbody>${list.map(x=>`<tr class="${x.valid&&next&&x.net===b.net?'winner':''}" data-a="quote:${x.code}"><td>${bankId(x)}${r.quotes[x.code]?'<small>Giá riêng</small>':''}</td><td class="num">${fmt(x.rate)}</td><td class="num">${x.fee===null?'—':fmt(x.fee)}</td><td class="num heavy">${x.valid?fmt(x.net):'—'}</td><td>${x.valid&&next&&x.net===b.net?'<span class="chip pick">'+(next.net===b.net?'Đồng hạng':'Đề xuất')+'</span>':validity(x)}</td><td>${btn('quote:'+x.code,'','edit','iconbtn','aria-label="Sửa báo giá '+x.name+'"')}</td></tr>`).join('')}</tbody></table></div>
  <div class="sub slim">Báo giá mẫu cùng điều kiện chuyển khoản. Chọn một dòng để sửa giá, phí hoặc hiệu lực.</div></section>
  <div class="twocol"><section class="card panel advice"><h2>${mask('info','Giải thích đề xuất')}</h2>${next?'<div class="reason">'+why+'</div>':note('Cần ít nhất hai báo giá còn hạn và đủ phí để đưa ra đề xuất.')}${b?calcText(r,b):''}</section>
  <section class="card panel" id="sim"></section></div>`
@@ -236,8 +275,10 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');if(!el)return
  e.preventDefault();const [a,x]=el.dataset.a.split(':'),r=find(x)
  switch(a){
+ case 'pause':Harbor.toggle(el);break
+ case 'theater':showTheater(Number(x));break
  case 'nav':case 'go':dlg.close();view=a==='go'?'compare':x;if(a==='go')focusId=x;simDelta=0;simBank='';render();window.scrollTo(0,0);break
- case 'tab':type=x;pno=1;grid();break
+ case 'tab':type=x;pno=1;grid();if(!reducedMotion)gsap.from('.book tbody tr',{x:type==='out'?12:-12,opacity:.3,duration:.26,stagger:.025,clearProps:'opacity,transform'});break
  case 'pg':pno=Number(x);grid();break
  case 'sort':rev=order===x?!rev:false;order=x;pno=1;grid();break
  case 'filter':modal('Bộ lọc',`<form data-form="filter">${choose('Trạng thái','status',[['all','Tất cả'],['risk','Vượt dự toán hoặc thiếu doanh thu'],['soon','Đến hạn trong 3 ngày hoặc quá hạn'],['locked','Đã chốt tỷ giá một phần hoặc toàn bộ'],['open','Chưa hoàn tất'],['paid','Hoàn tất']],status)}${choose('Sắp xếp','sort',[['date','Hạn gần nhất'],['dateR','Hạn xa nhất'],['qtyR','Giá trị cao nhất'],['qty','Giá trị thấp nhất']],order+(rev?'R':''))}<div class="submit">${btn('clear','Xóa bộ lọc','','btn','type="button"')}<button type="submit" class="btn primary">Áp dụng</button></div></form>`);break
