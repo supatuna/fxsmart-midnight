@@ -1,0 +1,1 @@
+Giữ danh sách hợp đồng của A thay vì mở bằng lịch như C vì nhiều đơn có thể trùng hạn. Mượn C một dòng báo thiếu USD theo ngày ngay trên bảng. Khi chọn đơn, ưu tiên bảng phí của B trước đồ thị và loại báo giá hết hạn khỏi xếp hạng. Thử cả hai bố cục với năm người, đảo thứ tự. Cho ba đơn trùng hạn, đo tỷ lệ tìm đúng đơn vượt ngân sách và số USD thiếu trong 30 giây.

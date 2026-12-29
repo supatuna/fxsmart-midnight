@@ -1,0 +1,1 @@
+D chỉ cho so hai báo giá mỗi lần, dễ bỏ sót ngân hàng thứ ba khi phải nhớ kết quả cũ. Giữ thẻ cảnh báo và ngân sách ghim. Thử danh sách xếp theo tổng chi, chạm để xem phép tính. Cho 5 người so bốn báo giá trên điện thoại, trong đó giá thấp nhất đã hết hạn. Chọn bố cục giúp nhiều người tìm đúng phương án hợp lệ rẻ nhất và giải thích chênh lệch phí trong 45 giây.

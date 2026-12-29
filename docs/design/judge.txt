@@ -1,0 +1,31 @@
+PHÁN QUYẾT ĐỘC LẬP
+
+Tôi chốt bốn tiêu chí trước khi đọc đề xuất và chấm trước khi đọc phản biện. Điểm là nhận định về bản mô tả. Chưa có kết quả thử người dùng hoặc báo giá thật.
+
+N — Đúng nghiệp vụ, ngăn hiểu sai báo giá 35%
+T — Tốc độ so ngân hàng và xác định bước tiếp 30%
+Đ — Phân cấp thị giác, dễ đọc và học 20%
+K — Khả thi cho bản thử môn học 15%
+
+Thang 0–5, bước 0,5. Mốc 0 là thiếu, 3 là đủ, 5 là toàn diện. Tổng trên 100 bằng 7N + 6T + 4Đ + 3K.
+
+Phương án | N | T | Đ | K | Tổng
+A | 3,5 | 4,5 | 4,5 | 4 | 81,5
+B | 4 | 5 | 3 | 4 | 82
+C | 3 | 3 | 4 | 2,5 | 62,5
+D | 3,5 | 3,5 | 4,5 | 4 | 75,5
+E | 5 | 4 | 4 | 4 | 87
+
+Chọn E làm khung chính. Một hợp đồng có thể có nhiều kỳ, mỗi kỳ có số tiền chưa chốt riêng. Giữ dự toán gốc, nguồn, lịch sử sửa và công thức. Bỏ cách thu gọn làm mất số chưa chốt trên điện thoại.
+
+A thắng về thứ tự chú ý. Đưa kỳ gần hạn và vượt dự toán lên đầu, chuyển đồ thị xuống sau bảng phí.
+
+B thắng phần đối chiếu. Hiện mọi ngân hàng cùng điều kiện, ưu tiên tổng chi thấp nhất hoặc thực thu cao nhất. Giữ phí ngay cạnh tổng để thấy vì sao thứ hạng đảo. Tách giá quá hạn, thiếu phí hoặc chưa rõ hiệu lực. Hiện riêng giờ nguồn công bố và giờ quét. Bỏ ba cột cố định.
+
+C thắng cảnh báo thiếu ngoại tệ theo ngày, khi có dữ liệu số dư và dòng tiền. Hoãn lịch 30 ngày. Không đồng nhất thiếu USD với vượt dự toán VND.
+
+D thắng trên điện thoại. Dùng thẻ, ghim dự toán, giữ nút yêu cầu cập nhật. Bỏ so từng cặp vì dễ bỏ sót ngân hàng thứ ba.
+
+Điều kiện đảo quyết định
+
+Cho 5 người thử lần lượt E cải tiến và B, đảo thứ tự, dùng hai bộ số giả lập tương đương. Có ba kỳ trùng hạn, một kỳ chốt một phần, bốn ngân hàng, giá rẻ nhất hết hạn. Trong 45 giây, tìm kỳ theo mã, tính phần chưa chốt, chọn giá hợp lệ có tổng chi thấp nhất và giải thích phí. Loại bố cục nếu có ai chọn giá hết hạn hoặc tính lại phần đã chốt. Trong các bố cục còn lại, yêu cầu ít nhất 4/5 người hoàn thành đúng. B thay E nếu chỉ B đạt hoặc B có nhiều người làm đúng hơn. Nếu không bên nào đạt, sửa rồi thử lại.

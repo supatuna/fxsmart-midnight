@@ -1,0 +1,9 @@
+A · Tối giản Bắc Âu
+
+Nền trắng xám, Inter, xanh cobalt cho thao tác chính. Dùng xanh lục và đỏ gạch kèm chữ “Dư”, “Vượt”, “Thiếu”. Số tiền căn phải, các chữ số rộng bằng nhau.
+
+Thanh ngang gồm Tổng quan, Tỷ giá, Hợp đồng, Cảnh báo và nút Thêm hợp đồng. Trên cùng là danh sách hợp đồng đang đến hạn, ưu tiên đơn sắp vượt ngân sách. Mỗi dòng hiện mã, hạn, ngoại tệ, tổng VND dự kiến và chênh lệch so với kế hoạch.
+
+Chọn một dòng để đồng bộ hai khung bên dưới. Bên trái là đồ thị tỷ giá 7 hoặc 30 ngày có đường ngân sách. Bên phải xếp ngân hàng theo tổng chi sau phí cho nhập khẩu hoặc thực thu cho xuất khẩu. Giải thích bằng một câu vì sao giá tốt hơn có thể thua về phí. Nhấn vào ngân hàng để kiểm tra phí, nguồn và hạn báo giá rồi đặt cảnh báo.
+
+Ưu điểm là nhìn ra đơn cần xử lý trước, dễ trình chiếu. Điểm yếu là ít chỗ cho nhiều cặp tiền cùng lúc. Trên điện thoại, ưu tiên tổng chi trước đồ thị.

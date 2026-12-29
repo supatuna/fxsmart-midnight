@@ -1,0 +1,9 @@
+E — Sổ đối chiếu theo chứng từ
+
+Mở đầu bằng sổ các đợt thanh toán, mỗi dòng là một kỳ trả hoặc thu tiền. Nền trắng ngà, đường kẻ mảnh, tiêu đề xanh mực, số căn phải thẳng hàng. Nhãn “Thiếu phí” và “Quá hạn” có chữ kèm màu để bản in đen trắng vẫn đọc được.
+
+Chọn mã hóa đơn để mở phiếu đối chiếu bên phải. Kế toán thấy hạn trả, số USD đã chốt, phần còn lại, dự toán gốc và nguồn báo giá. Nhập tỷ giá ngân hàng bán cho khoản nhập, mua chuyển khoản cho khoản xuất. Mở dòng tổng tiền để kiểm tra công thức và phí. Chỉ so các báo giá cùng điều kiện còn hiệu lực. Lưu phiên bản kèm thời điểm và lý do sửa, giữ dự toán gốc.
+
+Ưu điểm là người duyệt tra được nguồn từng con số. Điểm yếu là bảng ngang chật trên điện thoại. Màn hình nhỏ chỉ hiện mã, hạn và chênh lệch.
+
+Thử với hóa đơn 20.000 USD đã chốt 5.000 USD. Tăng tỷ giá 100 đồng. Người thử cần chỉ ra vì sao chi phí tăng 1,5 triệu đồng khi phí giữ nguyên.

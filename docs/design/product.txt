@@ -1,0 +1,11 @@
+Phòng sản phẩm và dữ liệu
+
+Đề xuất 4 tuần, USD/VND, một khoản nhập và một khoản xuất bằng chuyển khoản. Người dùng chính là kế toán theo dõi đợt thanh toán. Chưa kết nối tài khoản hoặc giao dịch tiền thật.
+
+Tuần 1. Phỏng vấn thử 5 người lập hoặc duyệt thanh toán. “Lần gần nhất anh/chị lấy giá ở đâu? Phí nào biết muộn? Ai chọn ngân hàng? Anh/chị phát hiện vượt dự toán lúc nào?” Nếu chỉ được dùng một ngân hàng, ưu tiên cảnh báo. Giao sơ đồ quy trình và danh sách nhu cầu đã kiểm chứng. Ghi rõ nếu người thử là sinh viên đóng vai.
+
+Tuần 2. Quét là thu thập bảng niêm yết từ nguồn cho phép. Cập nhật là kiểm tra đồng tiền, chiều mua bán, thời điểm rồi lưu phiên bản. Thử một nguồn trước. Nếu lỗi, giữ bản cũ có nhãn và cho nhập tay hoặc nạp CSV mẫu ba ngân hàng. Tách dữ liệu minh họa khỏi giá thực. Giao bộ dữ liệu và bản mẫu màn hình.
+
+Tuần 3. Báo giá riêng có số tiền, hạn hiệu lực và phí quy VND. Nhập khẩu chọn tổng chi thấp nhất, xuất khẩu chọn thực thu cao nhất. Chỉ xếp giá cùng điều kiện, đủ phí và còn hạn. Tư vấn giải thích chênh lệch và cảnh báo theo ngân sách, không dự báo thị trường.
+
+Tuần 4. Thử khi mất mạng và phí đảo thứ hạng. Giao bản demo, bảng tính đối chứng, kết quả thử và kịch bản thuyết trình. Dự kiến không mua dữ liệu trả phí.

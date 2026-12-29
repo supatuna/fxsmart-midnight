@@ -1,0 +1,1 @@
+D phản đối bố cục ba cột của B và cách E ẩn số USD chưa chốt trên điện thoại. Giữ cách B tách giá thiếu phí, hết hạn và cách E mở chi tiết phép tính. Mỗi thẻ ghi cả số USD chưa chốt. Thử trên màn hình 360 px với đơn 20.000 USD đã chốt 5.000 USD. Trong 30 giây, ít nhất 4/5 người phải giải thích đúng vì sao tỷ giá tăng 100 đồng khiến tổng chi tăng 1,5 triệu đồng khi phí giữ nguyên.

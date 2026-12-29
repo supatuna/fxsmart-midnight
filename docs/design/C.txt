@@ -1,0 +1,9 @@
+C • Lịch dòng tiền ngoại tệ
+
+Mở bằng câu “Ngày 12/6 còn thiếu 12.000 USD để trả nhà cung cấp”. Bên dưới là lịch 30 ngày theo từng đồng tiền. Đường số dư dự kiến cắt vạch 0 tại ngày thiếu hụt. Cột thu và chi có nhãn, khoản chưa chắc chắn dùng nét đứt. Nền giấy ấm, tiêu đề serif, số liệu sans thẳng cột. Màu gạch dành cho thiếu hụt.
+
+Chọn ngày 12/6 để xem số dư đầu ngày, hóa đơn đến hạn và khoản thu dự kiến. Bấm “Thử lùi ngày thu” để thấy ảnh hưởng của khách trả chậm. Từ phần thiếu, mở bảng so sánh chi phí mua USD sau phí và số VND vượt ngân sách.
+
+Ưu điểm là thấy ngay vì sao cuối tháng đủ tiền mà giữa tháng vẫn thiếu. Nhược điểm là khó rà nhiều hóa đơn cùng ngày. Bổ sung chế độ danh sách và bộ lọc mã hợp đồng.
+
+Kiểm chứng bằng kịch bản có sẵn 8.000 USD, trả 20.000 ngày 12/6, thu 15.000 ngày 15/6. Mục tiêu 4/5 người tìm đúng ngày thiếu và số thiếu trong 30 giây.

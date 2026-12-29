@@ -1,0 +1,11 @@
+B | Bàn giao dịch ngoại tệ
+
+Người dùng chính là kế toán xử lý nhiều khoản thanh toán mỗi ngày trên máy tính.
+
+Nền than chì, số thẳng cột, tiêu đề cố định. Bên trái là danh sách hợp đồng theo hạn trả. Ở giữa là bảng báo giá gồm ngân hàng, tỷ giá bán chuyển khoản, phí, tổng chi và thời hạn báo giá. Bên phải hiển thị số VND vượt hoặc còn dư so với dự toán. Mỗi cảnh báo có chữ và biểu tượng để đọc được cả khi không phân biệt màu.
+
+Nhấn / để tìm mã đơn, dùng phím lên xuống chọn đơn, Enter mở phép tính. Có thể thao tác tương tự bằng chuột. Với đơn nhập khẩu, xếp theo tổng chi tăng dần. Giá hết hạn hoặc thiếu phí nằm riêng, không xếp hạng.
+
+Ưu điểm là đối chiếu nhiều báo giá trên một màn hình. Nhược điểm là người mới dễ ngợp và khó đọc trên điện thoại.
+
+Kiểm thử với đơn 20.000 USD, ngân sách 525 triệu. Trong 30 giây, người dùng phải chọn đúng B dù giá bán cao hơn A, giải thích khoản tiết kiệm 600.000 đồng và nhận ra ngân sách còn dư 200.000 đồng.

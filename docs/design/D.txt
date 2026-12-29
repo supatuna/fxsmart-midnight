@@ -1,0 +1,9 @@
+D — Duyệt phương án trên điện thoại
+
+Màn hình đầu xếp hợp đồng sắp đến hạn lên trước. Mỗi thẻ nền trắng có một con số lớn cho biết dư hay vượt ngân sách bằng VND, kèm mã đơn, ngày trả và số USD chưa chốt. Tam giác cam ghi “Vượt”, vòng tròn xanh ghi “Trong hạn mức”. Người dùng có thể đọc trạng thái khi màn hình mất màu.
+
+Chạm thẻ để so hai báo giá theo tổng chi gồm phí. Mỗi dòng ghi thời điểm hết hiệu lực. Nếu thiếu phí hoặc giá hết hạn, thay nút chọn bằng “Yêu cầu cập nhật”. Thanh dưới cùng mở bản tóm tắt để người duyệt xác nhận đề xuất nội bộ. Bản mẫu chỉ mô phỏng bước này.
+
+Ưu điểm là ngón cái chạm được các thao tác chính. Đổi lại, so nhiều ngân hàng cần thêm lần chọn cặp. Luôn ghim ngân sách khi đổi cặp.
+
+Thử với 5 người trên màn hình rộng 360 px. Mục tiêu là 4 người chọn đúng phương án ít tốn nhất trong 30 giây bằng một tay và cả 5 nhận ra báo giá đã hết hạn.

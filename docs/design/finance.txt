@@ -1,0 +1,20 @@
+Phòng nghiệp vụ và kiểm thử FXSmart
+Giả định tỷ giá theo VND/USD, phí bên doanh nghiệp chịu đã quy ra VND và chỉ tính một lần. Mỗi đợt có mã, hạn, dự toán gốc và số USD riêng.
+
+Nhập khẩu
+USD cần mua thêm = nghĩa vụ còn phải trả − USD đã chốt cho đợt này − USD sẵn có đã phân bổ riêng. Nếu âm thì báo phân bổ trùng hoặc vượt. VND còn chi = tiền mua đã chốt chưa trả + USD cần mua thêm × giá bán chuyển khoản + phí còn phải trả. Cộng VND đã chi khi đối chiếu toàn đơn. Theo dõi riêng USD có sẵn để phân biệt dòng tiền và giá vốn.
+
+Xuất khẩu
+VND thực thu từ phần bán = tổng tiền theo các tỷ giá đã chốt bán + USD còn bán × giá mua chuyển khoản − phí. Loại USD giữ lại để trả nợ khỏi lượng bán.
+
+Năm ca thử giả lập
+
+1. Nhập 20.000 USD, ngân sách 525 triệu. A bán 26.150, phí 2,4 triệu, tổng 525,4 triệu. B bán 26.180, phí 1,2 triệu, tổng 524,8 triệu. B rẻ hơn 600.000, dư 200.000 đồng.
+
+2. Xuất 10.000 USD. A mua 25.900, phí 300.000, thu 258,7 triệu. B mua 25.920, phí 600.000, thu 258,6 triệu. A hơn 100.000 đồng.
+
+3. Nhập 20.000 USD, đã trả 5.000, chốt thêm 3.000. Tỷ giá tăng 100, phí cố định. Tổng chi tăng 1,2 triệu.
+
+4. Thiếu giá, thiếu phí hoặc giá hết hạn thì loại khỏi xếp hạng. Phí xác nhận bằng 0 hợp lệ.
+
+5. Ngày 12 trả 20.000, có 8.000 USD. Ngày 15 mới thu 15.000. Ngày 12 thiếu 12.000. Nếu tiền về ngày 11 và dành 12.000 để trả, chỉ còn 3.000 để bán.
