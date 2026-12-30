@@ -14,31 +14,35 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `08667ea2e71c` · 2026-12-30 |
-| Thay đổi mới nhất | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
-| Phần liên quan | Nghiệp vụ và sổ thanh toán, Tàu, camera và container, Chuyển cảnh, địa cầu và trình diễn, Bố cục và giao diện, Tài liệu, Kiểm thử và công cụ |
-| Kiểm tra | Đạt 14/14 kiểm thử tự động |
+| Commit nguồn | `4bfcaa04453d` · 2026-12-30 |
+| Thay đổi mới nhất | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
+| Phần liên quan | Chuyển cảnh, địa cầu và trình diễn, Bố cục và giao diện, Tài nguyên và thư viện, Thiết kế và dựng hình, Tài liệu, Kiểm thử và công cụ |
+| Kiểm tra | Đạt 17/17 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
-- `HANDOFF.md`
+- `.gitignore`
 - `README.md`
-- `dist/app.js`
-- `dist/cargo.js`
-- `dist/cinema.js`
-- `dist/data.js`
+- `design/README.md`
+- `design/medal-atlas.sh`
+- `design/medals.py`
+- `dist/assets/currency.webp`
+- `dist/assets/seal.webp`
 - `dist/experience.js`
+- `dist/folio.js`
 - `dist/fx.css`
 - `dist/fx.js`
 - `dist/index.html`
+- `dist/luxe.css`
 - `dist/orbit.js`
-- `scripts/serve.mjs`
 - `tests/fx.test.mjs`
+- `tests/integrity.test.mjs`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `4bfcaa04` | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
 | 2026-12-30 | `08667ea2` | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
 | 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
 | 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
@@ -46,7 +50,6 @@
 | 2026-12-29 | `ae49b5f9` | `Thêm Dải sáng và Tháp kính cho bảng so sánh ngân hàng` |
 | 2026-12-29 | `116a7088` | `Thêm camera 360 độ và chuyển cảnh liên tục` |
 | 2026-12-29 | `60e0d42c` | `Liên kết hợp đồng với từng cụm container` |
-| 2026-12-29 | `c9540501` | `Tích hợp mô hình Blender và bảng điều khiển Three.js` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
