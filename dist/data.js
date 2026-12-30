@@ -34,12 +34,12 @@ function cashList(rows,balance){
 const history30=[26025,26055,26030,26040,25965,26020,26045,26012,26000,26070,26055,26090,26110,26086,26120,26105,26085,26097,26140,26115,26136,26128,26105,26080,26125,26110,26165,26148,26190,26180]
 const hist7=[26080,26096,26087,26112,26106,26124,26109,26098,26105,26138,26147,26134,26144,26131,26157,26185,26165,26174,26148,26152,26133,26142,26163,26154,26186,26200,26191,26168,26158,26171,26163,26179,26174,26180]
 
-// USD per unit, bid and ask. Preserve precision through both legs.
+// USD per unit, bid and ask (real-world market reference, 30/12/2026). Preserve precision through both legs.
 const fxUnits=['USD','EUR','GBP','AUD','JPY','CAD','CHF','HKD','VND']
 const unit=r=>r.ccy||'USD'
 const inverse=([bid,ask])=>[1/ask,1/bid]
-const usdPairs={USD:[1,1],GBP:[1.6805,1.6807],EUR:[1.3389,1.3391],AUD:[.9264,.9266],
- JPY:inverse([101.77,101.78]),CAD:inverse([1.0921,1.0922]),CHF:inverse([.9059,.906]),HKD:inverse([7.7512,7.7514])}
+const usdPairs={USD:[1,1],GBP:[1.2707,1.2709],EUR:[1.0611,1.0613],AUD:[.6480,.6482],
+ JPY:inverse([162.47,162.49]),CAD:inverse([1.4432,1.4434]),CHF:inverse([.8683,.8685]),HKD:inverse([7.8417,7.8419])}
 function cross(from,to,bank){
  if(from===to)return [1,1]
  const pair=c=>c==='VND'?inverse([bank.buy,bank.sell]):usdPairs[c]

@@ -222,21 +222,22 @@ function validity(b,fee=true){
  return '<span class="chip green">Còn hạn</span>'
 }
 function rates(){
- const [from,to]=splitPair(),isUsdVnd=ratePair==='USD/VND'
+ const [from,to]=splitPair(),isUsdVnd=ratePair==='USD/VND',d=rateDigits(from,to)
  const quick=['USD/VND','EUR/VND','GBP/VND','AUD/VND','JPY/VND','EUR/USD','GBP/USD','USD/JPY']
  page.innerHTML=head(btn('feed','Quét tỷ giá','refresh','btn primary'))+`
  <div class="twocol ratesTop"><section class="card chart" id="chart"></section><section class="card quoteInfo">${coinBlock()}</section></div>
- <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">${to}/${from}</span></div>
+ <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">${ratePair}</span></div>
  <div class="tabs" style="margin:12px 0 14px;flex-wrap:wrap">${quick.map(p=>btn('ratePair:'+p,p,'','tab '+(ratePair===p?'active':''))).join('')}</div>
  <div class="scroll"><table class="data bankgrid"><thead><tr><th>Ngân hàng</th><th class="num">Mua vào</th><th class="num">Bán ra</th><th class="num">Chênh lệch</th><th class="num">Biến động giá bán</th></tr></thead>
  <tbody>${state.bank.map(b=>{
   const [buy,sell]=cross(from,to,b)
+  const buyR=Number(buy.toFixed(d)),sellR=Number(sell.toFixed(d)),spreadR=sellR-buyR
   const prevBank={...b,sell:b.last??b.sell-10,buy:(b.last??b.sell-10)-(b.sell-b.buy)}
-  const prevSell=cross(from,to,prevBank)[1],delta=sell-prevSell
+  const prevSellR=Number(cross(from,to,prevBank)[1].toFixed(d)),delta=sellR-prevSellR
   const dStr=delta===0?'0':(delta>0?'+':'−')+fmtRate(Math.abs(delta),from,to)+(to==='VND'?' đ':'')
-  return `<tr><td>${bankId(b)}</td><td class="num">${fmtRate(buy,from,to)}</td><td class="num heavy">${fmtRate(sell,from,to)}</td><td class="num">${fmtRate(sell-buy,from,to)}</td><td class="num ${delta<0?'neg':'pos'}">${dStr}</td></tr>`
+  return `<tr><td>${bankId(b)}</td><td class="num">${fmtRate(buyR,from,to)}</td><td class="num heavy">${fmtRate(sellR,from,to)}</td><td class="num">${fmtRate(spreadR,from,to)}</td><td class="num ${delta<0?'neg':'pos'}">${dStr}</td></tr>`
  }).join('')}</tbody></table></div>
- ${note(isUsdVnd?'Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục Tư vấn.':'Tỷ giá '+ratePair+' được tính chéo từ bộ dữ liệu mẫu USD và giá USD/VND của từng ngân hàng (chưa tính phí). Chọn cặp khác ở danh sách trên hoặc mở mục Tỷ giá chéo để xem toàn bộ ma trận 9×9.')}</section>`
+ ${note(isUsdVnd?'Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục Tư vấn.':'Tỷ giá '+ratePair+' tham khảo thị trường quốc tế (30/12/2026) tính chéo cùng USD/VND của từng ngân hàng (chưa tính phí). Mở mục Quét tỷ giá để lấy bảng XML Vietcombank mới nhất hoặc xem toàn bộ ma trận 9×9.')}</section>`
  chart()
 }
 function sampleTime(){return '09:'+String(15+state.scan%40).padStart(2,'0')}

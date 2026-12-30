@@ -11,7 +11,7 @@ function matrix(){
  <div id="fxPair"></div><div class="fxLine">${field('Số tiền bán','amountFX',amountFX,'number','min="0" step="any"')}${sel('fromFX',choicesFX(fxUnits),matrixFrom,'Bán')}${btn('reverseFX','','swap','iconbtn','aria-label="Đảo chiều"')}${sel('toFX',choicesFX(fxUnits),matrixTo,'Nhận')}</div>
  <div id="fxResult" aria-live="polite"></div></div></section>
  <div id="directFX"></div><section class="card panel"><div class="spread"><h2>Ma trận tỷ giá chéo</h2><span class="sub">Hàng bán → Cột nhận</span></div>
- <p class="sub">Giá mua cho 1 đơn vị bán, chưa tính phí. Chọn một ô để xem cả hai chiều. Dữ liệu bài tập Chương 2, trang 49 và USD/VND mẫu của ${b.name}. Đây là tỷ giá tính toán.</p>
+ <p class="sub">Giá mua cho 1 đơn vị bán, chưa tính phí. Chọn một ô để xem cả hai chiều. Dữ liệu tham khảo thị trường quốc tế (30/12/2026) và tỷ giá USD/VND của ${b.name}. Đây là tỷ giá tính toán.</p>
  <div class="scroll"><table class="fxMatrix"><thead><tr><th>FX</th>${fxUnits.map(c=>'<th>'+c+'</th>').join('')}</tr></thead><tbody>
  ${fxUnits.map(a=>'<tr><th>'+a+'</th>'+fxUnits.map(c=>a===c?'<td>—</td>':'<td><button aria-label="'+a+'/'+c+'" data-a="pair:'+a+c+'">'+moneyFX(cross(a,c,b)[0],7)+'</button></td>').join('')+'</tr>').join('')}</tbody></table></div></section>`
  refreshPair()

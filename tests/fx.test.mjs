@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs'
 const fx=vm.runInNewContext(['data','fx'].map(n=>readFileSync(new URL('../dist/'+n+'.js',import.meta.url),'utf8')).join('\n')+
  '\nlet state=seed();({cross,converted,allocate,ranked,fxUnits,state,readFX})',{document:{addEventListener(){}}})
 const bank=fx.state.bank[0]
-test('Chương 2 · AUD/JPY và đảo chiều 9 đồng tiền',()=>{
+test('Tỷ giá chéo AUD/JPY thực tế và đảo chiều 9 đồng tiền',()=>{
  const [buy,sell]=fx.cross('AUD','JPY',bank)
- assert.equal(buy.toFixed(4),'94.2797');assert.equal(sell.toFixed(4),'94.3093')
+ assert.equal(buy.toFixed(4),'105.2806');assert.equal(sell.toFixed(4),'105.3260')
  for(const a of fx.fxUnits)for(const b of fx.fxUnits){
   const [x,y]=fx.cross(a,b,bank)
   assert.ok(x<=y&&Math.abs(x*fx.cross(b,a,bank)[1]-1)<1e-10)
