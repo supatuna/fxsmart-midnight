@@ -16,24 +16,21 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `41271c24ea53` · 2026-12-30 |
-| Thay đổi mới nhất | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
-| Phần liên quan | Tài liệu, Kiểm thử và công cụ |
+| Commit nguồn | `05c99508adba` · 2026-12-30 |
+| Thay đổi mới nhất | `feat(rates): add 15 currency pairs selector, quick tabs, flags and converter sync` |
+| Phần liên quan | Nghiệp vụ và sổ thanh toán, Chuyển cảnh, địa cầu và trình diễn |
 | Kiểm tra | Đạt 19/19 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
-- `HANDOFF.md`
-- `README.md`
-- `api/vcb.js`
-- `dist/fx.js`
-- `scripts/serve.mjs`
-- `tests/vcb.test.mjs`
+- `dist/app.js`
+- `dist/experience.js`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `05c99508` | `feat(rates): add 15 currency pairs selector, quick tabs, flags and converter sync` |
 | 2026-12-30 | `41271c24` | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
 | 2026-12-30 | `3b2b6fef` | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
 | 2026-12-30 | `4bfcaa04` | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
@@ -41,7 +38,6 @@
 | 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
 | 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
 | 2026-12-29 | `f5aa18ec` | `Gom báo cáo, kế hoạch, phương án thiết kế và nguồn dựng video` |
-| 2026-12-29 | `ae49b5f9` | `Thêm Dải sáng và Tháp kính cho bảng so sánh ngân hàng` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
