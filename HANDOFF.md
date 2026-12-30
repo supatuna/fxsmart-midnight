@@ -16,20 +16,23 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `05c99508adba` · 2026-12-30 |
-| Thay đổi mới nhất | `feat(rates): add 15 currency pairs selector, quick tabs, flags and converter sync` |
-| Phần liên quan | Nghiệp vụ và sổ thanh toán, Chuyển cảnh, địa cầu và trình diễn |
+| Commit nguồn | `291dee774ac7` · 2026-12-30 |
+| Thay đổi mới nhất | `fix(rates): replace textbook usdPairs with real-world 30/12/2026 market rates and fix spread/label display` |
+| Phần liên quan | Nghiệp vụ và sổ thanh toán, Kiểm thử và công cụ |
 | Kiểm tra | Đạt 19/19 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
 - `dist/app.js`
-- `dist/experience.js`
+- `dist/data.js`
+- `dist/fx.js`
+- `tests/fx.test.mjs`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `291dee77` | `fix(rates): replace textbook usdPairs with real-world 30/12/2026 market rates and fix spread/label display` |
 | 2026-12-30 | `05c99508` | `feat(rates): add 15 currency pairs selector, quick tabs, flags and converter sync` |
 | 2026-12-30 | `41271c24` | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
 | 2026-12-30 | `3b2b6fef` | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
@@ -37,7 +40,6 @@
 | 2026-12-30 | `08667ea2` | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
 | 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
 | 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
-| 2026-12-29 | `f5aa18ec` | `Gom báo cáo, kế hoạch, phương án thiết kế và nguồn dựng video` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
