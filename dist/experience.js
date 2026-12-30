@@ -24,11 +24,6 @@ const places={'Sakura Trading':['Tokyo',139.7,35.7],'Nordic Wood':['Oslo',10.75,
 function globeBlock(rows){
  return `<section class="card globeBox"><div class="routeInfo"><div class="sub">Tuyến thanh toán minh họa</div><h2 id="cities">Dòng tiền quốc tế</h2><div id="volume"></div>${rows.length?sel('port',rows.map(r=>[r.id,r.id+' · '+r.name]),focusId,'Chọn luồng thanh toán'):''}<button data-a="earth" class="textbtn">${ic('world')}Đổi tuyến</button></div><canvas id="globe" aria-label="Kéo để xoay địa cầu" tabindex="0"></canvas></section>`
 }
-function drawDossier(r,b){
- const cards=[['Hợp đồng',r.id,esc(r.name),date(r.date)],['Hóa đơn','INV-'+r.id,esc(r.name),fmt(r.qty)+' '+unit(r)],['Báo giá',b?.name||'Chưa có',b?fmt(b.rate)+' VND/'+unit(r):'Chờ cập nhật',b?fmt(b.net)+' đ':'—']]
- return `<div class="portfolio"><div class="paperStack">${cards.map(([title,ref,company,total],i)=>`<button class="paper" data-a="paper:${(i+1)%3}" aria-label="Mở chứng từ tiếp theo"><img src="icon.svg" alt=""><span>${title}</span><b>${ref}</b><small>${company}</small><i></i><i></i><i></i><strong>${total}</strong></button>`).join('')}</div>
- <div class="paperTabs">${cards.map(([t],i)=>btn('paper:'+i,t,'','docTab')).join('')}</div><small>Chứng từ minh họa</small></div>`
-}
 const Studio=(()=>{
  let paused=reducedMotion,run=0,scene=null,front=true,az=27,lane=0
  const angles=[27,46,6,58],cache=new Map()
@@ -130,15 +125,7 @@ const Studio=(()=>{
  }
  function bars(){scene?.toggleFees?.()}
  function setView(name){scene?.switchView?.(name)}
- function paper(i,intro=false){
- document.querySelectorAll('.paper').forEach((el,j)=>{
- const p=(j+3-i)%3,dir=p===1?1:p===2?-1:0
- el.style.zIndex=3-p;el.tabIndex=p?-1:0;el.style.pointerEvents=p?'none':'auto'
- if(intro)gsap.set(el,{x:100,y:-30,z:-125,rotateY:62,opacity:0})
- gsap.to(el,{x:dir*42,y:p?-6:0,z:p?-56:8,rotateZ:dir*11,rotateY:dir*-15,rotateX:p?5:-4,opacity:1,duration:reducedMotion?0:.54,delay:intro?p*.06:0,ease:'power3.out',overwrite:true})
- })
- document.querySelectorAll('.docTab').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
- }
+ const paper=displayFolio
  function route(){
  const opt=$('[name=port]'),row=opt&&find(opt.value)
  const dest=places[row?.name]||places['Sakura Trading']

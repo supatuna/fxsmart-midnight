@@ -22,6 +22,8 @@ Mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/). Có thể dùng `python -
 4. **Tư vấn** — Chọn kỳ thanh toán, thử Dải sáng và Tháp kính. Bật hoặc tắt Tính cả phí để xem thứ hạng thay đổi. Chọn ngân hàng để đọc chênh lệch cụ thể.
 5. **Dòng tiền** — Chọn tuyến trên địa cầu và xem kỳ nào khiến số dư USD xuống dưới 0.
 
+Mở **Chi tiết kỳ** trong Tư vấn. Bấm bìa, vuốt trái phải hoặc chọn Hợp đồng, Hóa đơn và Báo giá để chuyển chứng từ. Trong **Tỷ giá chéo**, rê chuột để nghiêng đồng xu, nhấn vào cảnh để xoay lại và bấm Đảo chiều để tính theo hướng ngược lại. Khi đổi qua USD, số tiền bên dưới đồng xu vàng là kết quả trung gian. Phép tính dùng số chưa làm tròn.
+
 Nút phát trên thanh điều hướng chạy bài trình diễn tự động khoảng 28 giây. Có thể tương tác để dừng bài trình diễn.
 
 **Dữ liệu minh họa.** Web dùng báo giá và hợp đồng mẫu. Quét 4 ngân hàng mẫu chỉ thay đổi dữ liệu mô phỏng. Dữ liệu nhập được xét riêng theo kỳ. Dữ liệu chỉnh sửa nằm trong localStorage của từng trình duyệt, theo từng địa chỉ web. Không nhập thông tin tài khoản, chứng từ hoặc dữ liệu khách hàng thật vào bản demo.

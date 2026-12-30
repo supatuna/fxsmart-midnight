@@ -34,3 +34,11 @@ test('3D objects and the static fallback images ship with the application',()=>{
   assert.equal(read(resolve(root,'assets',img+'.webp')).toString('ascii',8,12),'WEBP')
  }
 })
+test('Blender relief atlas and FXSmart seal are deployable WebP files',()=>{
+ for(const file of ['currency.webp','seal.webp']){
+  const bytes=read(resolve(root,'assets',file))
+  assert.equal(bytes.toString('ascii',0,4),'RIFF')
+  assert.equal(bytes.toString('ascii',8,12),'WEBP')
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
+ }
+})

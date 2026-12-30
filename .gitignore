@@ -21,3 +21,4 @@ coverage/
 tmp/
 *.bundle
 *.blend1
+/build/medals/

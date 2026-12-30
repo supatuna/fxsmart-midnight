@@ -33,3 +33,21 @@ test('CSV ngân hàng · phát hiện giá ngược và trùng',()=>{
  assert.throws(()=>fx.readFX(line+'\n'+line))
  assert.throws(()=>fx.readFX('VCB,USD,26000,25000,t'))
 })
+test('Tuyến qua USD và quy đổi trực tiếp có cùng kết quả cho từng cặp khác nhau',()=>{
+ for(const a of fx.fxUnits)for(const b of fx.fxUnits)if(a!==b){
+  const step=fx.cross(a,'USD',bank)[0]*fx.cross('USD',b,bank)[0]
+  assert.ok(Math.abs(step-fx.cross(a,b,bank)[0])<1e-9)
+ }
+})
+test('Bìa dùng đúng số hóa đơn, kỳ thanh toán và giá sau phí',()=>{
+ const code=readFileSync(new URL('../dist/folio.js',import.meta.url),'utf8')
+ const make=vm.runInNewContext(code+'\ndrawDossier',{
+  fmt:String,unit:r=>r.ccy,btn:()=>'',date:String,moneyFX:String,esc:x=>x.replaceAll('<','&lt;')
+ })
+ const row={id:'NK-018',parent:'NK-017',invoice:'INV-789',ccy:'EUR',name:'<Demo>',qty:500,type:'out',date:'2026-12-30'}
+ const html=make(row,{name:'VCB',rate:28_000,net:14_500_000})
+ assert.equal(html.match(/class="folio"/g).length,3)
+ for(const value of ['NK-017','INV-789','500 EUR','14500000 đ','&lt;Demo>'])assert.ok(html.includes(value))
+ assert.ok(!html.includes('<Demo>'))
+ assert.ok(make(row,null).includes('Chờ cập nhật'))
+})
