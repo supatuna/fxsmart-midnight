@@ -102,10 +102,13 @@ const Studio=(()=>{
  function toggle(el){Harbor.toggle(el);paused=Harbor.paused;scene?.pause(paused)}
  function convert(){
  const input=$('#coinValue'),v=Number(input.value),bank=state.bank[1]
- $('#ccy').textContent=front?'USD':'VND'
+ const [from,to]=splitPair(),[buy,sell]=cross(from,to,bank)
+ const src=front?from:to,dst=front?to:from
+ $('#ccy').textContent=src
  const valid=v>0&&input.validity.valid
- const rate=front?bank.sell:bank.buy,total=front?v*rate:v/rate
- $('#coinTotal').innerHTML=valid?`<strong>${total.toLocaleString('vi-VN',{maximumFractionDigits:front?0:2})} ${front?'VND':'USD'}</strong><small>Giá ${front?'bán':'mua'} ${fmt(rate)} · Chưa tính phí</small>`:'<small>Nhập số nguyên dương trong giới hạn.</small>'
+ const rate=front?sell:buy,total=front?v*sell:v/buy
+ const outDigits=dst==='VND'?(src==='JPY'?2:0):dst==='JPY'?2:2
+ $('#coinTotal').innerHTML=valid?`<strong>${total.toLocaleString('vi-VN',{maximumFractionDigits:outDigits})} ${dst}</strong><small>Giá ${front?'bán':'mua'} ${fmtRate(rate,from,to)} · Chưa tính phí</small>`:'<small>Nhập số nguyên dương trong giới hạn.</small>'
  return {total,valid}
  }
  function flip(scan=false){

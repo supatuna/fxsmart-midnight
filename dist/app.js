@@ -37,7 +37,27 @@ const btn=(a,t,i='',cl='btn',more='')=>`<button class="${cl}" data-a="${a}" ${mo
 const opt=(v,t,sel)=>`<option value="${esc(v)}" ${v==sel?'selected':''}>${esc(t)}</option>`
 const sel=(name,options,cur,label,cl='')=>`<div class="select ${cl}"><select aria-label="${label}" name="${name}">${options.map(([v,t])=>opt(v,t,cur)).join('')}</select>${ic('down',15)}</div>`
 function getState(){try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch{return seed()}}
-let state=getState(),view='book',focusId='NK-001',type='all',q='',status='all',order='date',rev=false,range='7',limit=6,pno=1,timer,simBank='',simDelta=0
+let state=getState(),view='book',focusId='NK-001',type='all',q='',status='all',order='date',rev=false,range='7',ratePair='USD/VND',limit=6,pno=1,timer,simBank='',simDelta=0
+const ratePairs=[
+ ['USD/VND','USD/VND · Đô la Mỹ'],
+ ['EUR/VND','EUR/VND · Euro'],
+ ['GBP/VND','GBP/VND · Bảng Anh'],
+ ['AUD/VND','AUD/VND · Đô la Úc'],
+ ['JPY/VND','JPY/VND · Yên Nhật'],
+ ['CAD/VND','CAD/VND · Đô la Canada'],
+ ['CHF/VND','CHF/VND · Franc Thụy Sĩ'],
+ ['HKD/VND','HKD/VND · Đô la Hồng Kông'],
+ ['EUR/USD','EUR/USD · Euro / USD'],
+ ['GBP/USD','GBP/USD · Bảng / USD'],
+ ['AUD/USD','AUD/USD · Đô la Úc / USD'],
+ ['USD/JPY','USD/JPY · USD / Yên'],
+ ['USD/CAD','USD/CAD · USD / CAD'],
+ ['USD/CHF','USD/CHF · USD / CHF'],
+ ['USD/HKD','USD/HKD · USD / HKD']
+]
+const splitPair=p=>(p||ratePair).split('/')
+const rateDigits=(a,c)=>c==='VND'?(a==='JPY'?2:0):c==='JPY'?2:4
+const fmtRate=(n,a,c)=>Number(n).toLocaleString('vi-VN',{minimumFractionDigits:rateDigits(a,c),maximumFractionDigits:rateDigits(a,c)})
 const labels={book:['ledger','Sổ thanh toán'],rates:['bank','Tỷ giá'],matrix:['world','Tỷ giá chéo'],compare:['swap','Tư vấn'],cash:['line','Dòng tiền']}
 const allMonth=()=>state.rows.filter(r=>state.month==='all'||r.date.startsWith(state.month)),openRows=()=>allMonth().filter(r=>!r.paid),find=id=>state.rows.find(x=>x.id===id)
 function notify(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').classList.add('on');timer=setTimeout(()=>$('#toast').classList.remove('on'),3100)}
@@ -97,23 +117,39 @@ function bookTotals(lifted){
  return `<div class="kpi"><div class="klabel"><span>${ic(t,15)}</span>${title}</div><div class="amount">${fmt(total(t))} <em>${lifted?'VND':mixed?'VND dự toán':'USD'}</em></div></div>`}).join('')
  document.querySelectorAll('.amount').forEach(el=>{const n=el.textContent.trim().length; if(n>12)el.style.fontSize='clamp(16px,'+Math.min(2.65,34/n)+'vw,36px)'})
 }
-function flags(){return `<span class="flags"><svg viewBox="0 0 30 30"><rect width="30" height="30" fill="#fff"/><path d="M0 2H30M0 6H30M0 10H30M0 14H30M0 18H30M0 22H30M0 26H30M0 30H30" stroke="#e0374d" stroke-width="2"/><path d="M0 0h16v16H0z" fill="#244795"/><path d="M3 4h12M1 7h14M1 10h14M1 13h14" stroke="white" stroke-dasharray="1 2" stroke-width="1.3"/></svg><svg viewBox="0 0 30 30"><path fill="#e92332" d="M0 0H30V30H0z"/><path fill="#ffdf37" d="m15 6 2 6h7l-5.5 4 2.2 6.7-5.7-4.2-5.7 4.2L11.5 16 6 12h7z"/></svg></span>`}
+function flagSvg(c){
+ const f={
+  USD:'<rect width="30" height="30" fill="#fff"/><path d="M0 2H30M0 6H30M0 10H30M0 14H30M0 18H30M0 22H30M0 26H30M0 30H30" stroke="#e0374d" stroke-width="2"/><path d="M0 0h16v16H0z" fill="#244795"/><path d="M3 4h12M1 7h14M1 10h14M1 13h14" stroke="white" stroke-dasharray="1 2" stroke-width="1.3"/>',
+  VND:'<path fill="#e92332" d="M0 0H30V30H0z"/><path fill="#ffdf37" d="m15 6 2 6h7l-5.5 4 2.2 6.7-5.7-4.2-5.7 4.2L11.5 16 6 12h7z"/>',
+  EUR:'<rect width="30" height="30" fill="#003399"/><circle cx="15" cy="15" r="8.5" fill="none" stroke="#ffcc00" stroke-width="2" stroke-dasharray="1.8 2.65"/>',
+  GBP:'<rect width="30" height="30" fill="#012169"/><path d="M0 0l30 30M30 0L0 30" stroke="#fff" stroke-width="5"/><path d="M0 0l30 30M30 0L0 30" stroke="#c8102e" stroke-width="2.5"/><path d="M15 0v30M0 15h30" stroke="#fff" stroke-width="7"/><path d="M15 0v30M0 15h30" stroke="#c8102e" stroke-width="4"/>',
+  AUD:'<rect width="30" height="30" fill="#00008b"/><path d="M0 0l15 15M15 0L0 15" stroke="#fff" stroke-width="2.5"/><path d="M7.5 0v15M0 7.5h15" stroke="#fff" stroke-width="3.5"/><path d="M7.5 0v15M0 7.5h15" stroke="#c8102e" stroke-width="2"/><circle cx="22" cy="21" r="2" fill="#fff"/><circle cx="24" cy="10" r="1.5" fill="#fff"/><circle cx="19" cy="14" r="1.3" fill="#fff"/><circle cx="7.5" cy="23" r="2.2" fill="#fff"/>',
+  JPY:'<rect width="30" height="30" fill="#fff"/><circle cx="15" cy="15" r="8" fill="#bc002d"/>',
+  CAD:'<rect width="30" height="30" fill="#ff0000"/><rect x="7" width="16" height="30" fill="#fff"/><path fill="#ff0000" d="M15 6l2 5 4-1-2 4 3 2-5 1 1 3h-2v4h-2v-4h-2l1-3-5-1 3-2-2-4 4 1z"/>',
+  CHF:'<rect width="30" height="30" fill="#d52b1e"/><path d="M12 6h6v6h6v6h-6v6h-6v-6H6v-6h6z" fill="#fff"/>',
+  HKD:'<rect width="30" height="30" fill="#de2910"/><path fill="#fff" d="M15 7c2 2 2 5 0 7-2-2-2-5 0-7zm7 5c-1 2.6-3.8 3.6-6.2 2.4 1.2-2.4 3.8-3.5 6.2-2.4zm-1.8 9.2c-2.6.2-4.8-1.5-5-4.1 2.6-.3 4.8 1.5 5 4.1zm-10.4 0c.2-2.6 2.4-4.4 5-4.1-.2 2.6-2.4 4.3-5 4.1zM8 12c2.4-1.1 5 0 6.2 2.4-2.4 1.2-5.2.2-6.2-2.4z"/>'
+ }
+ return `<svg viewBox="0 0 30 30">${f[c]||f.USD}</svg>`
+}
+function flags(a='USD',c='VND'){return `<span class="flags">${flagSvg(a)}${flagSvg(c)}</span>`}
 function chart(){
- const target=$('#chart'),data=(range==='7'?hist7:history30).slice(),v=state.bank[1].sell;data[data.length-1]=v
- const pct=(v/data[0]-1)*100,lo=Math.min(...data)-12,hi=Math.max(...data)+12,dayidx=range==='7'?[17,18,19,20,21,22,23]:[24,29,4,9,14,19,23]
+ const [from,to]=splitPair(),target=$('#chart'),base=(range==='7'?hist7:history30).slice(),b=state.bank[1]
+ const v=cross(from,to,b)[1],scale=v/base.at(-1),data=base.map(x=>x*scale)
+ data[data.length-1]=v
+ const pct=(v/data[0]-1)*100,pad=Math.max((Math.max(...data)-Math.min(...data))*0.12,v*0.0002),lo=Math.min(...data)-pad,hi=Math.max(...data)+pad,dayidx=range==='7'?[17,18,19,20,21,22,23]:[24,29,4,9,14,19,23]
  const pts=data.map((d,i)=>[i/(data.length-1)*490+5,(hi-d)/(hi-lo)*84+6])
  let line='M'+pts[0].join(' ')
  pts.slice(1).forEach(([x,y],i)=>{const [xx,yy]=pts[i];line+=` C${xx+(x-xx)*.4},${yy} ${x-(x-xx)*.4},${y} ${x},${y}`})
  let y=pts.at(-1)[1]
- target.innerHTML=`<div class="spread"><div class="pair">${flags()}USD/VND<span class="refbank">BIDV · Bán</span></div>${sel('range',[[7,'7 ngày'],[30,'30 ngày']],range,'Khoảng thời gian','period')}</div>
- <div class="price"><b>${fmt(v)}</b><span class="move ${pct<0?'negative':''}">${ic('up',16)} ${pct>0?'+':''}${pct.toFixed(2).replace('.',',')}%</span></div>
- <div class="graph" aria-label="Giá bán BIDV mẫu, kết thúc ngày 23/12/2026"><svg viewBox="0 0 505 100" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#367bff" stop-opacity=".25"/><stop offset="1" stop-color="#427aff" stop-opacity=".015"/></linearGradient></defs>
+ target.innerHTML=`<div class="spread"><div class="pair">${flags(from,to)}${ratePair}<span class="refbank">BIDV · Bán</span></div><div class="actions">${sel('ratePair',ratePairs,ratePair,'Cặp tỷ giá','period')}${sel('range',[[7,'7 ngày'],[30,'30 ngày']],range,'Khoảng thời gian','period')}</div></div>
+ <div class="price"><b>${fmtRate(v,from,to)}</b><span class="move ${pct<0?'negative':''}">${ic('up',16)} ${pct>0?'+':''}${pct.toFixed(2).replace('.',',')}%</span></div>
+ <div class="graph" aria-label="Giá bán BIDV mẫu ${ratePair}, kết thúc ngày 23/12/2026"><svg viewBox="0 0 505 100" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#367bff" stop-opacity=".25"/><stop offset="1" stop-color="#427aff" stop-opacity=".015"/></linearGradient></defs>
  <path d="M0 12H505M0 49H505M0 86H505" stroke="#244563" stroke-dasharray="4 4" fill="none"/>
  <path d="${line} L495,100H5Z" fill="url(#fill)"/><path d="${line}" stroke="#40c4ff" stroke-width="2.35" fill="none" vector-effect="non-scaling-stroke"/>
  <circle cx="495" cy="${y}" r="10" fill="#37bbff" opacity=".16"/><circle cx="495" cy="${y}" r="5.2" fill="#2460ff" stroke="white" stroke-width="1.7"/></svg><div id="hint" hidden></div></div>
  <div class="ticks">${dayidx.map(t=>'<span>'+String(t).padStart(2,'0')+'/'+(range==='30'&&t>23?'11':'12')+'</span>').join('')}</div>`
  const graph=$('.graph'),hint=$('#hint')
- graph.onpointermove=ev=>{let f=Math.max(0,Math.min(1,(ev.clientX-graph.getBoundingClientRect().left)/graph.offsetWidth)),i=Math.round(f*(data.length-1)),d=new Date(TODAY);d.setUTCDate(d.getUTCDate()-Math.round((data.length-1-i)*(Number(range)-1)/(data.length-1)));hint.style.left=Math.max(75,Math.min(graph.offsetWidth-75,graph.offsetWidth*f))+'px';hint.hidden=false;hint.textContent='BIDV · '+date(d.toISOString().slice(0,10)).slice(0,5)+' · '+fmt(data[i])}
+ graph.onpointermove=ev=>{let f=Math.max(0,Math.min(1,(ev.clientX-graph.getBoundingClientRect().left)/graph.offsetWidth)),i=Math.round(f*(data.length-1)),d=new Date(TODAY);d.setUTCDate(d.getUTCDate()-Math.round((data.length-1-i)*(Number(range)-1)/(data.length-1)));hint.style.left=Math.max(75,Math.min(graph.offsetWidth-75,graph.offsetWidth*f))+'px';hint.hidden=false;hint.textContent='BIDV · '+date(d.toISOString().slice(0,10)).slice(0,5)+' · '+fmtRate(data[i],from,to)}
  graph.onpointerleave=()=>hint.hidden=true
 }
 function filtered(){
@@ -186,12 +222,21 @@ function validity(b,fee=true){
  return '<span class="chip green">Còn hạn</span>'
 }
 function rates(){
+ const [from,to]=splitPair(),isUsdVnd=ratePair==='USD/VND'
+ const quick=['USD/VND','EUR/VND','GBP/VND','AUD/VND','JPY/VND','EUR/USD','GBP/USD','USD/JPY']
  page.innerHTML=head(btn('feed','Quét tỷ giá','refresh','btn primary'))+`
  <div class="twocol ratesTop"><section class="card chart" id="chart"></section><section class="card quoteInfo">${coinBlock()}</section></div>
- <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">VND/USD</span></div>
+ <section class="card panel"><div class="spread"><h2>Tỷ giá chuyển khoản</h2><span class="sub">${to}/${from}</span></div>
+ <div class="tabs" style="margin:12px 0 14px;flex-wrap:wrap">${quick.map(p=>btn('ratePair:'+p,p,'','tab '+(ratePair===p?'active':''))).join('')}</div>
  <div class="scroll"><table class="data bankgrid"><thead><tr><th>Ngân hàng</th><th class="num">Mua vào</th><th class="num">Bán ra</th><th class="num">Chênh lệch</th><th class="num">Biến động giá bán</th></tr></thead>
- <tbody>${state.bank.map(b=>{let delta=b.sell-(b.last??b.sell-10);return `<tr><td>${bankId(b)}</td><td class="num">${fmt(b.buy)}</td><td class="num heavy">${fmt(b.sell)}</td><td class="num">${fmt(b.sell-b.buy)}</td><td class="num ${delta<0?'neg':'pos'}">${delta>0?'+':''}${delta} đ</td></tr>`}).join('')}</tbody></table></div>
- ${note('Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục Tư vấn.')}</section>`
+ <tbody>${state.bank.map(b=>{
+  const [buy,sell]=cross(from,to,b)
+  const prevBank={...b,sell:b.last??b.sell-10,buy:(b.last??b.sell-10)-(b.sell-b.buy)}
+  const prevSell=cross(from,to,prevBank)[1],delta=sell-prevSell
+  const dStr=delta===0?'0':(delta>0?'+':'−')+fmtRate(Math.abs(delta),from,to)+(to==='VND'?' đ':'')
+  return `<tr><td>${bankId(b)}</td><td class="num">${fmtRate(buy,from,to)}</td><td class="num heavy">${fmtRate(sell,from,to)}</td><td class="num">${fmtRate(sell-buy,from,to)}</td><td class="num ${delta<0?'neg':'pos'}">${dStr}</td></tr>`
+ }).join('')}</tbody></table></div>
+ ${note(isUsdVnd?'Doanh nghiệp nhập khẩu mua USD theo giá bán của ngân hàng. Doanh nghiệp xuất khẩu bán USD theo giá mua chuyển khoản. Phí và báo giá riêng được tính trong mục Tư vấn.':'Tỷ giá '+ratePair+' được tính chéo từ bộ dữ liệu mẫu USD và giá USD/VND của từng ngân hàng (chưa tính phí). Chọn cặp khác ở danh sách trên hoặc mở mục Tỷ giá chéo để xem toàn bộ ma trận 9×9.')}</section>`
  chart()
 }
 function sampleTime(){return '09:'+String(15+state.scan%40).padStart(2,'0')}
@@ -293,6 +338,7 @@ document.addEventListener('click',e=>{
  case 'close':dlg.close();break
  case 'open':openRow(x);break
  case 'add':contractFX();break
+ case 'ratePair':ratePair=x;render();break
  case 'reverseFX':pairFX(matrixTo,matrixFrom);break
  case 'pair':pairFX(x.slice(0,3),x.slice(3));break
  case 'edit':formRow(x);break
@@ -324,6 +370,7 @@ document.addEventListener('change',e=>{
  if(name==='feedPeriod')feedTable()
  if(name==='month'){state.month=value;resetFilter();save();render()}
  if(name==='range'){range=value;chart()}
+ if(name==='ratePair'){ratePair=value;render()}
  if(name==='periodId'){focusId=value;simBank='';simDelta=0;render()}
  if(name==='port')Studio.nextCity(value);if(name==='simBank'){simBank=value;simDelta=0;simResult()}
 })
