@@ -16,22 +16,25 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `3b2b6fef9886` · 2026-12-30 |
-| Thay đổi mới nhất | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
-| Phần liên quan | Tài liệu |
-| Kiểm tra | Đạt 17/17 kiểm thử tự động |
+| Commit nguồn | `41271c24ea53` · 2026-12-30 |
+| Thay đổi mới nhất | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
+| Phần liên quan | Tài liệu, Kiểm thử và công cụ |
+| Kiểm tra | Đạt 19/19 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
-- `.gitignore`
 - `HANDOFF.md`
 - `README.md`
-- `vercel.json`
+- `api/vcb.js`
+- `dist/fx.js`
+- `scripts/serve.mjs`
+- `tests/vcb.test.mjs`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `41271c24` | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
 | 2026-12-30 | `3b2b6fef` | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
 | 2026-12-30 | `4bfcaa04` | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
 | 2026-12-30 | `08667ea2` | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
@@ -39,7 +42,6 @@
 | 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
 | 2026-12-29 | `f5aa18ec` | `Gom báo cáo, kế hoạch, phương án thiết kế và nguồn dựng video` |
 | 2026-12-29 | `ae49b5f9` | `Thêm Dải sáng và Tháp kính cho bảng so sánh ngân hàng` |
-| 2026-12-29 | `116a7088` | `Thêm camera 360 độ và chuyển cảnh liên tục` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
