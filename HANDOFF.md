@@ -16,22 +16,20 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `291dee774ac7` · 2026-12-30 |
-| Thay đổi mới nhất | `fix(rates): replace textbook usdPairs with real-world 30/12/2026 market rates and fix spread/label display` |
-| Phần liên quan | Nghiệp vụ và sổ thanh toán, Kiểm thử và công cụ |
+| Commit nguồn | `096d67142671` · 2026-12-30 |
+| Thay đổi mới nhất | `chore(fx): remove 'Mẫu' label from cross-rate conversion header` |
+| Phần liên quan | Khác |
 | Kiểm tra | Đạt 19/19 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
-- `dist/app.js`
-- `dist/data.js`
 - `dist/fx.js`
-- `tests/fx.test.mjs`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `096d6714` | `chore(fx): remove 'Mẫu' label from cross-rate conversion header` |
 | 2026-12-30 | `291dee77` | `fix(rates): replace textbook usdPairs with real-world 30/12/2026 market rates and fix spread/label display` |
 | 2026-12-30 | `05c99508` | `feat(rates): add 15 currency pairs selector, quick tabs, flags and converter sync` |
 | 2026-12-30 | `41271c24` | `Dùng chung hàm lấy bảng Vietcombank trên Vercel và máy cục bộ, cập nhật link demo` |
@@ -39,7 +37,6 @@
 | 2026-12-30 | `4bfcaa04` | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
 | 2026-12-30 | `08667ea2` | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
 | 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
-| 2026-12-29 | `c5fe25f9` | `Thêm máy chủ cục bộ, kiểm thử và cập nhật bàn giao sau mỗi lần đẩy main` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
