@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/assets/(.*)\\.glb",
+      "headers": [
+        {"key": "Content-Type", "value": "model/gltf-binary"}
+      ]
+    }
+  ]
+}

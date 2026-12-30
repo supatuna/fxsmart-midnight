@@ -86,18 +86,8 @@ Ký hiệu ngoại tệ còn mở bằng số ngoại tệ của kỳ trừ đi 
 
 ## Ghi chú cuối phiên do người hoặc agent cập nhật
 
-**Đã hoàn thành** — 30/12/2026. Giữ tàu Midnight, gộp hồ sơ vào Sổ thanh toán, dành tab riêng cho tỷ giá chéo. Hợp đồng sinh các kỳ liên kết bằng parent. Dòng cũ thiếu ccy được hiểu là USD. Dòng tiền tách theo ví. Tư vấn có 5 kịch bản giao ngay và kỳ hạn. Xem quy trình demo trong README.
+**Đã hoàn thành** — 30/12/2026. Thêm cấu hình Vercel cho bản web tĩnh từ thư mục dist. Hợp đồng sinh các kỳ liên kết bằng parent. Các dòng thiếu ccy được hiểu là USD. Bìa chứng từ có thể vuốt trong [folio.js](dist/folio.js). Ma trận dùng đồng xu Blender và phép chiếu Three.js trong [orbit.js](dist/orbit.js). Xem [cách dựng lại](design/README.md).
 
-**Kiểm tra** — 14 kiểm thử đạt trên Node 24. Thử web rộng 1363 px và khung 390 px, đảo AUD/JPY, tạo hợp đồng đảm bảo 10.000 GBP, kiểm tra hai kỳ, ví GBP và kịch bản. Chụp cảnh WebGL hết thời gian. Chưa đo FPS hoặc thử trực tiếp tùy chọn giảm chuyển động và máy không có WebGL.
+**Kiểm tra** — Mã nguồn có 17 kiểm thử. Hai cảnh đã được thử trên máy tính và khung 390 px. Đã thử đảo chiều, chuyển giữa hai và ba đồng tiền, chuyển nhanh và kéo bìa. Chưa đo FPS trên máy thuyết trình.
 
-**Giới hạn** — Đồng hồ demo 23/12/2026. Tải XML VCB không thành công trong bản xem thử tĩnh. Không có luồng giá thật tự động nhiều ngân hàng. CSV do người dùng cung cấp, hiệu lực tự xác nhận. Tỷ giá chéo là ví dụ lớp học. Khi lập hợp đồng áp dụng một tỷ giá dự kiến cho tất cả kỳ, sau đó có thể chỉnh giá trị từng kỳ. Không tự tính ngày đáo hạn từ chứng từ. Không đồng bộ dữ liệu giữa thiết bị.
-
-**Tiếp theo** — Kiểm tra nguồn báo giá có quyền sử dụng và thời hạn từng giá, thử tệp thực đã loại dữ liệu nhạy cảm, kiểm tra hình ảnh trên máy trình diễn. Không đưa giá mẫu vào so sánh báo giá nhập.
-
-**Đồng bộ** — GitHub ghi nhận những gì đã được commit và push. Thay đổi ở bản web lưu trữ riêng cần được đưa về repo. Đẩy code lên GitHub không tự thay đổi bản web đang được lưu trữ riêng.
-
-## Chuyển cho agent tiếp theo
-
-Có thể gửi nguyên yêu cầu sau với đường dẫn repo và nhiệm vụ mới.
-
-> Đọc HANDOFF.md, AGENTS.md và README.md trên main. Đối chiếu commit mới nhất, tiếp tục từ mã hiện có và giữ giao diện Midnight. Sau khi hoàn tất, chạy kiểm thử, cập nhật ghi chú cuối phiên, ghi rõ điều chưa kiểm tra và đồng bộ vào repo trong phạm vi được phép.
+**Chia sẻ bản demo** — Cấu hình nằm trong [vercel.json](vercel.json). Nhập repo từ gốc, chỉ xuất bản dist. Kiểm tra trạng thái Production trong Vercel trước khi chia sẻ, không suy ra URL từ tên repo. Mỗi người có dữ liệu mẫu riêng trong trình duyệt. Không đồng bộ hợp đồng giữa người xem.

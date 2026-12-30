@@ -64,3 +64,9 @@ Bản web có thể được phục vụ từ một máy chủ tĩnh trỏ tới
 ## Thành phần bên thứ ba
 
 Giữ nguyên [giấy phép Three.js](dist/lib/LICENSE-three.txt), [giấy phép font Inter](dist/Inter-OFL.txt) và thông tin bản quyền trong [GSAP](dist/lib/gsap.min.js). Phiên bản thư viện được ghi ở [package.json](package.json). Dữ liệu đường bờ biển trong [land.js](dist/assets/land.js) có nguồn từ Natural Earth qua bản đồ mẫu đi kèm QGIS.
+
+## Chia sẻ trên Vercel
+
+Nhập kho GitHub từ thư mục gốc, dùng nhánh main và giữ cấu hình [vercel.json](vercel.json). Website tĩnh đã có đủ thư viện và mô hình trong dist. Không cần biến môi trường hay lệnh cài đặt. Các tệp dựng Blender, tài liệu và kiểm thử nằm ngoài thư mục được phục vụ. Chia sẻ tên miền Production sau khi mở thử ở cửa sổ riêng tư.
+
+Dữ liệu thuộc từng trình duyệt và tên miền. Liên kết demo không chuyển dữ liệu đã nhập ở bản khác. Máy chủ Node cục bộ không chạy trên bản web tĩnh, có thể nhập XML hoặc CSV khi trình duyệt không lấy được bảng giá trực tiếp.
