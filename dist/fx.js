@@ -190,10 +190,8 @@ async function ingestFX(file){
   let text
   if(file)text=await file.text()
   else{
-   const local=['localhost','127.0.0.1'].includes(location.hostname)
-   const options={signal:AbortSignal.timeout(9000),cache:'no-store'}
-   let res=local?await fetch('/vcb.xml',options):null
-   if(!res?.ok)res=await fetch(feedURL,options)
+   const hosted=['localhost','127.0.0.1'].includes(location.hostname)||location.hostname.endsWith('.vercel.app')
+   const res=await fetch(hosted?'/api/vcb':feedURL,{signal:AbortSignal.timeout(12000)})
    if(!res.ok)throw Error()
    text=await res.text()
   }

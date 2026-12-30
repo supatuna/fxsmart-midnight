@@ -4,6 +4,8 @@
 
 ## Bắt đầu trong 30 giây
 
+[**Demo công khai trên Vercel**](https://fxsmart-midnight.vercel.app/)
+
 - Dự án cá nhân môn Thanh toán quốc tế. Người dùng chính là kế toán doanh nghiệp xuất nhập khẩu Việt Nam. Câu hỏi trung tâm là mỗi kỳ phải trả hoặc sẽ thu bao nhiêu VND sau khi tính phí, phần đã chốt tỷ giá và phần còn mở.
 - Giao diện tiếng Việt. Ưu tiên web demo có thể thao tác ngay khi thuyết trình. Slide và bài nói để sau.
 - Dùng Node.js 22 trở lên. Tại thư mục gốc, chạy `npm start` và mở [bản cục bộ](http://127.0.0.1:4173/). Dùng `npm test` để kiểm tra. Không cần cài lại gói chỉ để chạy bản demo đã kèm thư viện.
@@ -60,7 +62,7 @@ Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao
 - Giữ bảng màu Midnight xanh đêm, cyan và xanh ngọc. Người dùng đã thử màu đơn sắc rồi quay lại màu cũ.
 - Tích hợp hiệu ứng trực tiếp vào các màn nghiệp vụ. Camera chạy liên tục trong khi bảng số liệu đứng yên và các nút vẫn dùng được. Tôn trọng tùy chọn giảm chuyển động.
 - Tàu và đồng xu dùng Three.js với mô hình Blender. Tàu còn có bộ dựng hình chạy bằng CPU trong [software.js](dist/software.js). Hai biểu đồ so sánh dùng Canvas 2D, phép chiếu phối cảnh và GSAP. Chiều cao tháp thể hiện **thứ hạng**, không tỷ lệ với số tiền.
-- Web tĩnh, không có bước biên dịch. Giữ nguyên thứ tự nạp script trong [index.html](dist/index.html). Khi rời một tab, giải phóng animation, trình quan sát và tài nguyên đồ họa qua `Studio.clean()` và `dispose()`.
+- Giao diện tĩnh, không có bước biên dịch. Node và Vercel dùng chung hàm [lấy XML Vietcombank](api/vcb.js) tại `/api/vcb` với bộ nhớ đệm 5 phút. Giữ nguyên thứ tự nạp script trong [index.html](dist/index.html). Khi rời một tab, giải phóng animation, trình quan sát và tài nguyên đồ họa qua `Studio.clean()` và `dispose()`.
 - Dữ liệu mẫu khởi tạo tại `seed()`. Các thay đổi lưu bằng khóa `fxsmart-midnight-v1`. Nếu thay đổi cấu trúc dữ liệu, cần xử lý các bản đã lưu. Hỏi trước khi xóa dữ liệu của người dùng.
 
 ## Nghiệp vụ cần kiểm tra
@@ -74,8 +76,8 @@ Ký hiệu ngoại tệ còn mở bằng số ngoại tệ của kỳ trừ đi 
 
 ## Ghi chú cuối phiên do người hoặc agent cập nhật
 
-**Đã hoàn thành** — 30/12/2026. Thêm cấu hình Vercel cho bản web tĩnh từ thư mục dist. Hợp đồng sinh các kỳ liên kết bằng parent. Các dòng thiếu ccy được hiểu là USD. Bìa chứng từ có thể vuốt trong [folio.js](dist/folio.js). Ma trận dùng đồng xu Blender và phép chiếu Three.js trong [orbit.js](dist/orbit.js). Xem [cách dựng lại](design/README.md).
+**Đã hoàn thành** — 30/12/2026. Đã triển khai giao diện từ dist lên Vercel. Bổ sung hàm lấy XML cùng tên miền do trình duyệt bị giới hạn khi đọc trực tiếp từ ngân hàng. Hợp đồng sinh các kỳ liên kết bằng parent. Các dòng thiếu ccy được hiểu là USD. Bìa chứng từ có thể vuốt trong [folio.js](dist/folio.js). Ma trận dùng đồng xu Blender và phép chiếu Three.js trong [orbit.js](dist/orbit.js). Xem [cách dựng lại](design/README.md).
 
-**Kiểm tra** — Mã nguồn có 17 kiểm thử. Hai cảnh đã được thử trên máy tính và khung 390 px. Đã thử đảo chiều, chuyển giữa hai và ba đồng tiền, chuyển nhanh và kéo bìa. Chưa đo FPS trên máy thuyết trình.
+**Kiểm tra** — Đã đối chiếu 58 tệp công khai với dist trên bản triển khai đầu tiên. 19/19 kiểm thử cục bộ đạt, gồm hai kiểm thử mới cho XML dùng phản hồi mô phỏng. Hai cảnh đã được thử trên máy tính và khung 390 px. Đã thử đảo chiều, chuyển giữa hai và ba đồng tiền, chuyển nhanh và kéo bìa. Chưa đo FPS trên máy thuyết trình.
 
-**Chia sẻ bản demo** — Cấu hình nằm trong [vercel.json](vercel.json). Nhập repo từ gốc, chỉ xuất bản dist. Kiểm tra trạng thái Production trong Vercel trước khi chia sẻ, không suy ra URL từ tên repo. Mỗi người có dữ liệu mẫu riêng trong trình duyệt. Không đồng bộ hợp đồng giữa người xem.
+**Chia sẻ bản demo** — [FXSmart Midnight](https://fxsmart-midnight.vercel.app/) là tên miền Production. Dự án Vercel liên kết nhánh main từ gốc repo. Giữ [vercel.json](vercel.json) và thư mục api. Mỗi trình duyệt lưu dữ liệu riêng. Khi giới thiệu, kiểm tra lại thời điểm trong bảng Vietcombank và dùng XML/CSV nếu ngân hàng không phản hồi. Bảng 4 ngân hàng vẫn là mô phỏng.

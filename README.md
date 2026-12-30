@@ -1,5 +1,7 @@
 # FXSmart Midnight
 
+[**Mở bản demo trên Vercel**](https://fxsmart-midnight.vercel.app/)
+
 Ứng dụng demo quản lý tỷ giá đa tiền tệ cho doanh nghiệp xuất nhập khẩu, thuộc dự án môn Thanh toán quốc tế. Với mỗi kỳ thanh toán, người dùng có thể tìm ngân hàng có tổng chi thấp nhất hoặc thực thu cao nhất, rồi xem tác động của biến động tỷ giá lên ngân sách.
 
 **Tiếp tục phát triển dự án** — Đọc [HANDOFF.md](HANDOFF.md) để nắm trạng thái hiện tại, sau đó xem [AGENTS.md](AGENTS.md) để biết cách chạy, kiểm tra và cập nhật bàn giao. Nếu chỉ có một đường dẫn để đưa cho AI, hãy dùng đường dẫn tới file HANDOFF.md trên nhánh main.
@@ -32,7 +34,7 @@ Nút phát trên thanh điều hướng chạy bài trình diễn tự động k
 
 Chọn **Thêm hợp đồng**, nhập đối tác, chọn phương thức thanh toán và giữ ví dụ 10.000 GBP. Khi thanh toán bằng USD ở 1,70, giá trị là 17.000 USD. Bật **Đảm bảo ngoại hối** để tái hiện bài tập Chương 1 với giá lúc ký 1,65 và lúc quy đổi 1,70. Tổng là 9.705,88 GBP, chia 30% và 70% thành hai kỳ cùng mã hợp đồng. Mở chi tiết một kỳ để chuyển đến kỳ còn lại. Mỗi đợt có thể sửa độc lập, công thức lúc lập được giữ làm lịch sử.
 
-Trong **Tỷ giá → Quét tỷ giá**, có thể thử lấy XML Vietcombank hoặc nhập XML, CSV dưới 1 MB. Truy cập trực tiếp phụ thuộc kết nối và chính sách trình duyệt. Khi chạy bằng Node, máy chủ có đường dẫn cố định `/vcb.xml`. CSV không có tiêu đề, mỗi dòng gồm mã ngân hàng, ngoại tệ, giá mua chuyển khoản, giá bán và mốc báo giá. Dùng dấu chấm thập phân. Hai dòng sau là ví dụ giả định.
+Trong **Tỷ giá → Quét tỷ giá**, có thể thử lấy XML Vietcombank hoặc nhập XML, CSV dưới 1 MB. Bản Vercel và máy chủ Node lấy bảng tham khảo qua `/api/vcb`, lưu đệm tối đa 5 phút. Kiểm tra thời điểm của bảng trước khi dùng. Máy chủ Node vẫn hỗ trợ `/vcb.xml`. CSV không có tiêu đề, mỗi dòng gồm mã ngân hàng, ngoại tệ, giá mua chuyển khoản, giá bán và mốc báo giá. Dùng dấu chấm thập phân. Hai dòng sau là ví dụ giả định.
 
 ```csv
 VCB,USD,25900,26150,2026-12-23 09:00
@@ -67,6 +69,6 @@ Giữ nguyên [giấy phép Three.js](dist/lib/LICENSE-three.txt), [giấy phép
 
 ## Chia sẻ trên Vercel
 
-Nhập kho GitHub từ thư mục gốc, dùng nhánh main và giữ cấu hình [vercel.json](vercel.json). Website tĩnh đã có đủ thư viện và mô hình trong dist. Không cần biến môi trường hay lệnh cài đặt. Các tệp dựng Blender, tài liệu và kiểm thử nằm ngoài thư mục được phục vụ. Chia sẻ tên miền Production sau khi mở thử ở cửa sổ riêng tư.
+Dùng [đường dẫn Production](https://fxsmart-midnight.vercel.app/) để chia sẻ. Dự án `fxsmart-midnight` liên kết nhánh `main` của GitHub. Giữ thư mục gốc ở `./` và giữ [vercel.json](vercel.json). Website phục vụ giao diện từ `dist/` cùng hàm [api/vcb.js](api/vcb.js) lấy XML Vietcombank. Không cần biến môi trường hay lệnh cài đặt. Các tệp dựng Blender, tài liệu và kiểm thử nằm ngoài thư mục được phục vụ.
 
-Dữ liệu thuộc từng trình duyệt và tên miền. Liên kết demo không chuyển dữ liệu đã nhập ở bản khác. Máy chủ Node cục bộ không chạy trên bản web tĩnh, có thể nhập XML hoặc CSV khi trình duyệt không lấy được bảng giá trực tiếp.
+Dữ liệu thuộc từng trình duyệt và tên miền. Liên kết demo không chuyển dữ liệu đã nhập ở bản khác. Khi ngân hàng không phản hồi, có thể nhập XML hoặc CSV hoặc quét 4 ngân hàng mẫu.
