@@ -14,34 +14,23 @@
 
 | Mục | Kết quả |
 |---|---|
-| Commit nguồn | `4bfcaa04453d` · 2026-12-30 |
-| Thay đổi mới nhất | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
-| Phần liên quan | Chuyển cảnh, địa cầu và trình diễn, Bố cục và giao diện, Tài nguyên và thư viện, Thiết kế và dựng hình, Tài liệu, Kiểm thử và công cụ |
+| Commit nguồn | `3b2b6fef9886` · 2026-12-30 |
+| Thay đổi mới nhất | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
+| Phần liên quan | Tài liệu |
 | Kiểm tra | Đạt 17/17 kiểm thử tự động |
 
 **Tệp vừa thay đổi**
 
 - `.gitignore`
+- `HANDOFF.md`
 - `README.md`
-- `design/README.md`
-- `design/medal-atlas.sh`
-- `design/medals.py`
-- `dist/assets/currency.webp`
-- `dist/assets/seal.webp`
-- `dist/experience.js`
-- `dist/folio.js`
-- `dist/fx.css`
-- `dist/fx.js`
-- `dist/index.html`
-- `dist/luxe.css`
-- `dist/orbit.js`
-- `tests/fx.test.mjs`
-- `tests/integrity.test.mjs`
+- `vercel.json`
 
 ### Lịch sử gần nhất
 
 | Ngày | Commit | Nội dung |
 |---|---|---|
+| 2026-12-30 | `3b2b6fef` | `Cấu hình Vercel phục vụ bản demo tĩnh và mô hình 3D từ dist` |
 | 2026-12-30 | `4bfcaa04` | `Dựng đồng xu Blender cho tỷ giá chéo và bộ chứng từ 3D tương tác` |
 | 2026-12-30 | `08667ea2` | `Thêm ma trận tỷ giá 3D, hợp đồng đa tiền tệ nhiều kỳ và tư vấn sau phí` |
 | 2026-12-29 | `e5488f99` | `Viết hướng dẫn khởi động, quyết định thiết kế và quy trình bàn giao cho agent` |
@@ -49,7 +38,6 @@
 | 2026-12-29 | `f5aa18ec` | `Gom báo cáo, kế hoạch, phương án thiết kế và nguồn dựng video` |
 | 2026-12-29 | `ae49b5f9` | `Thêm Dải sáng và Tháp kính cho bảng so sánh ngân hàng` |
 | 2026-12-29 | `116a7088` | `Thêm camera 360 độ và chuyển cảnh liên tục` |
-| 2026-12-29 | `60e0d42c` | `Liên kết hợp đồng với từng cụm container` |
 
 Danh sách bỏ qua commit tự ghi nhật ký. Kết quả kiểm tra chỉ bao gồm các bài trong `tests/`.
 <!-- AUTO:END -->
