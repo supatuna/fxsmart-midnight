@@ -7,7 +7,7 @@ function matrix(){
  page.innerHTML=head(sel('matrixBank',state.bank.map(x=>[x.code,x.name]),matrixBank,'Ngân hàng cho chân VND'))+
  `<section class="card fxHero">
  <div class="fxGraph" role="img" aria-label="Đường quy đổi"><canvas id="orbits" aria-hidden="true"></canvas><div id="orbitLabels"></div></div>
- <div class="fxCalc"><div class="fxOver">QUY ĐỔI QUA USD · MẪU</div>
+ <div class="fxCalc"><div class="fxOver">QUY ĐỔI QUA USD</div>
  <div id="fxPair"></div><div class="fxLine">${field('Số tiền bán','amountFX',amountFX,'number','min="0" step="any"')}${sel('fromFX',choicesFX(fxUnits),matrixFrom,'Bán')}${btn('reverseFX','','swap','iconbtn','aria-label="Đảo chiều"')}${sel('toFX',choicesFX(fxUnits),matrixTo,'Nhận')}</div>
  <div id="fxResult" aria-live="polite"></div></div></section>
  <div id="directFX"></div><section class="card panel"><div class="spread"><h2>Ma trận tỷ giá chéo</h2><span class="sub">Hàng bán → Cột nhận</span></div>
@@ -23,7 +23,7 @@ function refreshPair(){
  $('#fxPair').innerHTML=`<h2>${a} / ${c}</h2><div class="fxNums">${[['Mua',buy],['Bán',sell],['Spread',sell-buy]].map(([l,n])=>'<div>'+l+'<b>'+moneyFX(n,10)+'</b></div>').join('')}</div>`
  const via=[a,...(a==='USD'||c==='USD'?[]:['USD']),c]
  $('.fxGraph').setAttribute('aria-label',via.join(' → '))
- $('.fxOver').textContent=(via.length===3?'Quy đổi qua USD':'Quy đổi trực tiếp')+' · Mẫu'
+ $('.fxOver').textContent=via.length===3?'Quy đổi qua USD':'Quy đổi trực tiếp'
  $('#orbitLabels').innerHTML=via.map((code,i)=>`<div class="fxStation" style="left:${via.length===2?27+i*46:19+i*31}%;top:${via.length===2?65:i===1?52:73}%"><b>${code}</b><span></span></div>`).join('')
  $('#directFX').innerHTML=via.length===3?`<details class="card panel"><summary>So sánh đường đổi trực tiếp và qua USD</summary><p class="sub">Phí cả hai phương án tính bằng ${c}. Chỉ so sánh khi hai đường đổi cùng khả dụng.</p><div class="fields">${num('Giá mua trực tiếp '+a+'/'+c,'directPrice','','step="any" min="0.00000001"')}${num('Phí trực tiếp','directFee',0,'min="0" step="any"')}${num('Tổng phí hai bước','viaFee',0,'min="0" step="any"')}</div><p id="routeFX"></p></details>`:''
  if(via.length===3)routeFX()
